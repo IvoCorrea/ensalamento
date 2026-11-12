@@ -3,43 +3,44 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
+import InfoButton from "@/components/ui/InfoButton";
 
 interface NavItem {
   href: string;
   label: string;
-  subtitle: string;
+  info: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
   {
     href: "/",
     label: "Painel Inicial",
-    subtitle: "Visão executiva do período",
+    info: "Visão executiva do período letivo, indicadores gerais e acesso rápido às turmas.",
   },
   {
     href: "/cursos",
     label: "Cursos e Matrizes",
-    subtitle: "Catálogo e estrutura curricular",
+    info: "Cadastro de cursos, versões de matrizes curriculares, períodos e catálogo compartilhado de disciplinas.",
   },
   {
     href: "/turmas",
     label: "Turmas e Ofertas",
-    subtitle: "Turmas, turnos e modalidades",
+    info: "Gestão de turmas por turno (Manhã/Noite), estimativa de alunos e oferta de disciplinas por modalidade.",
   },
   {
     href: "/salas",
     label: "Salas e Horários",
-    subtitle: "Capacidades, turnos e restrições",
+    info: "Inventário de salas físicas, capacidades máximas, status de manutenção e restrições de horário.",
   },
   {
     href: "/grade",
     label: "Grade e Alocação",
-    subtitle: "Ensalamento por turma e sala",
+    info: "Visualização e edição da grade semanal por turma, por sala ou mapa diário, com geração automática.",
   },
   {
     href: "/validacao",
     label: "Validação da Proposta",
-    subtitle: "Auditoria de conflitos e aprovação",
+    info: "Auditoria automática de conflitos, diagnóstico de pendências e confirmação oficial da grade.",
   },
 ];
 
@@ -49,22 +50,22 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row">
       {/* Sidebar Lateral Desktop + Topbar Mobile */}
-      <aside className="w-full lg:w-72 bg-slate-900 text-slate-100 shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800">
+      <aside className="w-full lg:w-68 bg-slate-900 text-slate-100 shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800">
         <div className="p-5 border-b border-slate-800 flex items-center justify-between lg:block">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs shadow-sm">
+              <span className="inline-flex items-center justify-center px-2 h-6 rounded-md bg-blue-600 text-white font-black text-[11px] shadow-sm">
                 SOMA
               </span>
               <span className="text-xs font-bold uppercase tracking-widest text-blue-400">
                 Gestão Acadêmica
               </span>
             </div>
-            <h1 className="text-base font-extrabold tracking-tight text-white mt-1.5 leading-snug">
-              Matrizes Acadêmicas & Alocação de Salas
+            <h1 className="text-sm font-extrabold tracking-tight text-white mt-2 leading-snug">
+              Matrizes & Alocação de Salas
             </h1>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Período Letivo Ativo: <strong className="text-slate-200">2026.1</strong>
+              Período Ativo: <strong className="text-slate-200">2026.1</strong>
             </p>
           </div>
         </div>
@@ -72,7 +73,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         {/* Navegação Principal */}
         <nav className="p-3 space-y-1 flex-1 overflow-x-auto lg:overflow-visible flex lg:flex-col gap-1.5 lg:gap-1">
           <div className="hidden lg:block px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Módulos do Sistema
+            Módulos
           </div>
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -84,7 +85,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group flex flex-col justify-center rounded-xl px-3.5 py-2.5 transition-all shrink-0 lg:shrink ${
+                className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-all shrink-0 lg:shrink ${
                   isActive
                     ? "bg-blue-600 text-white shadow-sm"
                     : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
@@ -93,30 +94,30 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 <span className="text-xs font-bold tracking-tight">
                   {item.label}
                 </span>
-                <span
-                  className={`hidden lg:block text-[11px] mt-0.5 ${
-                    isActive ? "text-blue-100" : "text-slate-400"
-                  }`}
-                >
-                  {item.subtitle}
+                <span className="hidden lg:inline-flex">
+                  <InfoButton
+                    text={item.info}
+                    align="left"
+                    variant="dark"
+                  />
                 </span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Rodapé institucional da Sidebar */}
-        <div className="hidden lg:block p-4 m-3 rounded-xl bg-slate-800/70 border border-slate-700/70 text-[11px] text-slate-300 space-y-1.5">
-          <div className="flex items-center justify-between">
+        {/* Rodapé compacto da Sidebar */}
+        <div className="hidden lg:flex items-center justify-between p-3.5 m-3 rounded-xl bg-slate-800/70 border border-slate-700/70 text-[11px] text-slate-300">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span className="font-bold text-white">Alocação Inteligente</span>
-            <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Ativo
-            </span>
           </div>
-          <p className="text-slate-400 leading-relaxed">
-            Validação contínua de capacidade física de salas, sobreposições de horários e disponibilidades.
-          </p>
+          <InfoButton
+            title="Motor de Validação"
+            text="Validação contínua de capacidade física de salas, sobreposições de horários de turmas, janelas de manutenção e atividades remotas."
+            align="left"
+            variant="dark"
+          />
         </div>
       </aside>
 

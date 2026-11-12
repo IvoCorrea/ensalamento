@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import InfoButton from "@/components/ui/InfoButton";
 import {
   gerarNovaPropostaAutomaticaAction,
   atualizarAlocacaoManualAction,
@@ -518,13 +519,11 @@ export default function GradeAlocacaoClient({
       {componentesNaoAlocados.length > 0 && (
         <section className="bg-amber-50/90 border border-amber-300 rounded-2xl p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
+            <div className="flex items-center gap-1.5">
               <h3 className="text-xs font-black uppercase tracking-wider text-amber-900">
                 ⏳ Atividades Aguardando Alocação na Grade ({componentesNaoAlocados.length} no semestre • {pendentesDaTurmaAtual.length} na turma {turmaAtual?.codigo})
               </h3>
-              <p className="text-xs text-amber-800">
-                Clique em qualquer atividade abaixo para alocar manualmente em uma sala/horário ou use o botão de geração automática acima.
-              </p>
+              <InfoButton text="Clique em qualquer atividade abaixo para alocar manualmente em uma sala/horário ou use o botão de geração automática acima." />
             </div>
           </div>
 
@@ -771,13 +770,14 @@ export default function GradeAlocacaoClient({
                         rowSpan={slotsAtivosTurma.length}
                         className="p-3 bg-teal-50/40 align-top space-y-3"
                       >
-                        <div className="p-2.5 rounded-xl bg-teal-100/80 border border-teal-300 text-teal-950">
+                        <div className="p-2.5 rounded-xl bg-teal-100/80 border border-teal-300 text-teal-950 flex items-center justify-between gap-1.5">
                           <div className="font-black text-[11px] uppercase">
                             Sábado • Atividades Online / Remotas
                           </div>
-                          <p className="text-[10px] text-teal-800 mt-0.5">
-                            Sem uso de sala física no campus.
-                          </p>
+                          <InfoButton
+                            align="right"
+                            text="Atividades remotas e disciplinas online alocadas aos sábados sem uso de sala física no campus."
+                          />
                         </div>
 
                         {alocacoesSabadoTurma.length === 0 ? (

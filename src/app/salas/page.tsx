@@ -1,5 +1,6 @@
 import { getDadosSalasEHorarios } from "@/lib/services/grade-service";
 import SalasHorariosClient from "@/components/salas/SalasHorariosClient";
+import InfoButton from "@/components/ui/InfoButton";
 
 export const dynamic = "force-dynamic";
 
@@ -12,12 +13,12 @@ export default async function SalasEHorariosPage() {
         <span className="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wide">
           Espaços Físicos e Horários
         </span>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900 mt-2">
-          Salas Físicas, Capacidades e Horários Disponíveis
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Gerencie o inventário de salas de aula e laboratórios, capacidades de alunos, bloqueios por manutenção ou períodos de indisponibilidade e consulte as grades de horários dos turnos.
-        </p>
+        <div className="flex items-center gap-2 mt-2">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">
+            Salas Físicas, Capacidades e Horários Disponíveis
+          </h1>
+          <InfoButton text="Gerencie o inventário de salas de aula e laboratórios, capacidades de alunos, bloqueios por manutenção ou períodos de indisponibilidade e consulte as grades de horários dos turnos." />
+        </div>
       </header>
 
       <SalasHorariosClient

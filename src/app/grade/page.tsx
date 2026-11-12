@@ -1,5 +1,6 @@
 import { getDadosGradeCompleta } from "@/lib/services/grade-service";
 import GradeAlocacaoClient from "@/components/grade/GradeAlocacaoClient";
+import InfoButton from "@/components/ui/InfoButton";
 
 export const dynamic = "force-dynamic";
 
@@ -22,12 +23,12 @@ export default async function GradeEAlocacaoPage({
         <span className="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wide">
           Grade e Ensalamento
         </span>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900 mt-2">
-          Grade Semanal Multi-Turma e Alocação de Salas
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Visualize a grade horária de qualquer turma (Manhã ou Noite), inspecione a ocupação por sala física ou mapa diário, gere propostas automáticas e realize ajustes manuais com validação em tempo real.
-        </p>
+        <div className="flex items-center gap-2 mt-2">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">
+            Grade Semanal Multi-Turma e Alocação de Salas
+          </h1>
+          <InfoButton text="Visualize a grade horária de qualquer turma (Manhã ou Noite), inspecione a ocupação por sala física ou mapa diário, gere propostas automáticas e realize ajustes manuais com validação em tempo real." />
+        </div>
       </header>
 
       <GradeAlocacaoClient

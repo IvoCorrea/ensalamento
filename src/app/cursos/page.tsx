@@ -1,5 +1,6 @@
 import { getDadosCursosEMatrizes } from "@/lib/services/grade-service";
 import CursosMatrizesClient from "@/components/cursos/CursosMatrizesClient";
+import InfoButton from "@/components/ui/InfoButton";
 
 export const dynamic = "force-dynamic";
 
@@ -12,12 +13,12 @@ export default async function CursosEMatrizesPage() {
         <span className="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wide">
           Estrutura Curricular
         </span>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900 mt-2">
-          Cursos, Matrizes Curriculares e Catálogo de Disciplinas
-        </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Cadastre cursos de graduação, estruture as matrizes curriculares por versão e período, e gerencie disciplinas compartilhadas entre cursos.
-        </p>
+        <div className="flex items-center gap-2 mt-2">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">
+            Cursos, Matrizes Curriculares e Catálogo de Disciplinas
+          </h1>
+          <InfoButton text="Cadastre cursos de graduação, estruture as matrizes curriculares por versão e período, e gerencie disciplinas compartilhadas entre cursos." />
+        </div>
       </header>
 
       <CursosMatrizesClient cursos={cursos} disciplinas={disciplinas} />

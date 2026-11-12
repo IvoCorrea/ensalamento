@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getDadosDashboard } from "@/lib/services/grade-service";
+import InfoButton from "@/components/ui/InfoButton";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function DashboardHomePage() {
       : 0;
 
   return (
-    <main className="flex-1 p-6 lg:p-8 space-y-8 max-w-[1500px] w-full mx-auto">
+    <main className="flex-1 p-6 lg:p-8 space-y-6 max-w-[1500px] w-full mx-auto">
       {/* Cabeçalho Executivo */}
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
         <div>
@@ -51,12 +52,15 @@ export default async function DashboardHomePage() {
             </span>
             {statusValidacaoBadge()}
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 mt-2">
-            Painel Inicial • Organização Acadêmica e Ensalamento
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Visão consolidada de cursos, matrizes curriculares, turmas de manhã e noite, disponibilidade física de salas e propostas de grade horária.
-          </p>
+          <div className="flex items-center gap-2.5 mt-2">
+            <h1 className="text-2xl font-black tracking-tight text-slate-900">
+              Painel Inicial
+            </h1>
+            <InfoButton
+              title="Sobre o Painel Inicial"
+              text="Visão consolidada de cursos, matrizes curriculares, turmas de manhã e noite, disponibilidade física de salas e propostas de grade horária do semestre."
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -88,7 +92,7 @@ export default async function DashboardHomePage() {
             {data.resumo.totalCursos}
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            {data.resumo.totalMatrizes} matrizes • {data.resumo.totalDisciplinas} disciplinas
+            {data.resumo.totalMatrizes} matrizes • {data.resumo.totalDisciplinas} disc.
           </p>
         </Link>
 
@@ -166,8 +170,8 @@ export default async function DashboardHomePage() {
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {data.resumo.componentesPendentes === 0
-              ? "100% das aulas alocadas"
-              : "Aguardando horário/sala"}
+              ? "100% alocadas"
+              : "Aguardando alocação"}
           </p>
         </Link>
 
@@ -189,22 +193,23 @@ export default async function DashboardHomePage() {
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {data.resumo.totalConflitos === 0
-              ? "Zero choques de sala/turma"
-              : "Requer revisão na grade"}
+              ? "Zero conflitos"
+              : "Requer revisão"}
           </p>
         </Link>
       </section>
 
-      {/* Tabela Central: Todas as Turmas do Semestre e Acesso Rápido à Grade de Cada Turma */}
+      {/* Tabela Central: Todas as Turmas do Semestre */}
       <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+          <div className="flex items-center gap-2">
             <h2 className="text-base font-extrabold text-slate-900">
               Turmas do Período Letivo ({data.turmas.length})
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Selecione qualquer turma abaixo para inspecionar sua grade semanal individual, gerenciar disciplinas ofertadas ou alocar salas.
-            </p>
+            <InfoButton
+              title="Gestão por Turma"
+              text="Selecione qualquer turma da tabela para visualizar sua grade semanal individual, gerenciar as disciplinas ofertadas no semestre ou alocar salas."
+            />
           </div>
           <div className="flex items-center gap-2">
             <Link
@@ -243,10 +248,8 @@ export default async function DashboardHomePage() {
                     className="hover:bg-slate-50/80 transition-colors"
                   >
                     <td className="py-3.5 px-4 font-extrabold text-slate-900">
-                      <span className="inline-flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-black">
-                          {t.codigo}
-                        </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-black">
+                        {t.codigo}
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
@@ -255,7 +258,7 @@ export default async function DashboardHomePage() {
                       </div>
                       <div className="text-[11px] text-slate-500">
                         {t.periodoNumero
-                          ? `${t.periodoNumero}º Período (${t.periodoNome})`
+                          ? `${t.periodoNumero}º Período`
                           : "Sem período vinculado"}
                       </div>
                     </td>
@@ -314,7 +317,7 @@ export default async function DashboardHomePage() {
                           href={`/grade?turma=${t.codigo}`}
                           className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition-colors shadow-2xs"
                         >
-                          Ver Grade da Turma →
+                          Ver Grade →
                         </Link>
                       </div>
                     </td>
@@ -328,22 +331,19 @@ export default async function DashboardHomePage() {
 
       {/* Grid Inferior: Cursos Cadastrados & Propostas de Grade */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Cursos e Matrizes */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div>
+            <div className="flex items-center gap-2">
               <h3 className="text-sm font-extrabold text-slate-900">
                 Cursos e Matrizes Curriculares
               </h3>
-              <p className="text-xs text-slate-500">
-                Estrutura acadêmica com disciplinas compartilhadas entre cursos
-              </p>
+              <InfoButton text="Estrutura acadêmica com disciplinas compartilhadas entre diferentes cursos e matrizes." />
             </div>
             <Link
               href="/cursos"
               className="text-xs font-bold text-blue-600 hover:underline"
             >
-              Abrir Cursos e Matrizes →
+              Abrir Cursos →
             </Link>
           </div>
 
@@ -371,16 +371,13 @@ export default async function DashboardHomePage() {
           </div>
         </section>
 
-        {/* Propostas de Grade em Andamento */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div>
+            <div className="flex items-center gap-2">
               <h3 className="text-sm font-extrabold text-slate-900">
                 Propostas de Grade Horária
               </h3>
-              <p className="text-xs text-slate-500">
-                Histórico de versões geradas automaticamente ou ajustadas manualmente
-              </p>
+              <InfoButton text="Histórico de versões de grade geradas automaticamente ou ajustadas manualmente no semestre." />
             </div>
             <Link
               href="/validacao"

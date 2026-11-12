@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import InfoButton from "@/components/ui/InfoButton";
 import {
   criarCursoAction,
   excluirCursoAction,
@@ -266,10 +267,7 @@ export default function CursosMatrizesClient({
           >
             2. Catálogo Geral de Disciplinas ({disciplinas.length})
           </button>
-        </div>
-
-        <div className="text-xs text-slate-500">
-          Disciplinas cadastradas no catálogo podem ser vinculadas a múltiplos cursos e períodos.
+          <InfoButton text="Disciplinas cadastradas no catálogo podem ser vinculadas a múltiplos cursos e períodos." />
         </div>
       </div>
 
@@ -446,10 +444,10 @@ export default function CursosMatrizesClient({
                       <h2 className="text-lg font-black text-slate-900">
                         {matrizAtual.nome} • Versão {matrizAtual.versao}
                       </h2>
+                      <InfoButton
+                        text={`Estrutura dividida em ${matrizAtual.periodos.length} períodos curriculares. Vincule disciplinas abaixo para permitir importação automática nas turmas.`}
+                      />
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Estrutura dividida em {matrizAtual.periodos.length} períodos curriculares. Vincule disciplinas abaixo para permitir importação automática nas turmas.
-                    </p>
                   </div>
                 </div>
 
@@ -574,12 +572,12 @@ export default function CursosMatrizesClient({
             onSubmit={handleCriarDisciplina}
             className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3"
           >
-            <h3 className="text-sm font-extrabold text-slate-900">
-              + Nova Disciplina no Catálogo
-            </h3>
-            <p className="text-xs text-slate-500">
-              Disciplinas cadastradas aqui ficam disponíveis para vínculo nas matrizes de qualquer curso.
-            </p>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-extrabold text-slate-900">
+                + Nova Disciplina no Catálogo
+              </h3>
+              <InfoButton text="Disciplinas cadastradas aqui ficam disponíveis para vínculo nas matrizes de qualquer curso." />
+            </div>
             <div>
               <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Código Único

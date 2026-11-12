@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import InfoButton from "@/components/ui/InfoButton";
 import {
   criarTurmaAction,
   atualizarTurmaAction,
@@ -612,13 +613,11 @@ export default function TurmasOfertasClient({
                 onSubmit={handleAdicionarOferta}
                 className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4"
               >
-                <div>
+                <div className="flex items-center gap-1.5">
                   <h3 className="text-sm font-extrabold text-slate-900">
                     + Adicionar Oferta de Disciplina na Turma {turmaAtual.codigo}
                   </h3>
-                  <p className="text-xs text-slate-500">
-                    Defina a modalidade da oferta no semestre: Presencial (ocupa sala física Seg–Sex), Híbrida (gera componente presencial + componente remoto no Sábado) ou DOL/EAD/Ubíqua (alocada sem sala física).
-                  </p>
+                  <InfoButton text="Defina a modalidade da oferta no semestre: Presencial (ocupa sala física Seg–Sex), Híbrida (gera componente presencial + componente remoto no Sábado) ou DOL/EAD/Ubíqua (alocada sem sala física)." />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -718,13 +717,13 @@ export default function TurmasOfertasClient({
               {/* Tabela de Ofertas e Componentes Gerados da Turma */}
               <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-                  <h3 className="text-sm font-extrabold text-slate-900">
-                    Disciplinas Ofertadas em {turmaAtual.codigo} (
-                    {turmaAtual.ofertas.length})
-                  </h3>
-                  <span className="text-xs text-slate-500">
-                    Cada componente gera uma atividade independente para o motor de ensalamento
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-sm font-extrabold text-slate-900">
+                      Disciplinas Ofertadas em {turmaAtual.codigo} (
+                      {turmaAtual.ofertas.length})
+                    </h3>
+                    <InfoButton text="Cada componente gera uma atividade independente para o motor de ensalamento." />
+                  </div>
                 </div>
 
                 {turmaAtual.ofertas.length === 0 ? (

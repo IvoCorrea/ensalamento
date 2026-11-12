@@ -365,7 +365,11 @@ export async function getDadosCursosEMatrizes() {
   ]);
 
   const cursos = cursosBanco.map((c) => ({
-    ...c,
+    id: c.id,
+    codigo: c.codigo,
+    nome: c.nome,
+    ativo: c.ativo,
+    _count: { turmas: c._count.turmas },
     matrizes: c.matrizes.map((m) => ({
       id: m.id,
       nome: `Matriz ${c.nome}`,
@@ -394,7 +398,19 @@ export async function getDadosCursosEMatrizes() {
     codigo: d.codigo,
     nome: d.nome,
     cargaHorariaTotal: d.chTotal,
-    matrizes: d.matrizes,
+    matrizes: d.matrizes.map((m) => ({
+      id: m.id,
+      periodoCurricular: {
+        numero: m.periodoCurricular.numero,
+        matriz: {
+          versao: m.periodoCurricular.matriz.versao,
+          curso: {
+            codigo: m.periodoCurricular.matriz.curso.codigo,
+            nome: m.periodoCurricular.matriz.curso.nome,
+          },
+        },
+      },
+    })),
   }));
 
   return { cursos, disciplinas };
@@ -483,7 +499,13 @@ export async function getDadosTurmasEOfertas() {
           id: t.periodoCurricular.id,
           numero: t.periodoCurricular.numero,
           nome: `${t.periodoCurricular.numero}º Período`,
-          disciplinas: t.periodoCurricular.disciplinas,
+          disciplinas: t.periodoCurricular.disciplinas.map((dm) => ({
+            disciplina: {
+              id: dm.disciplina.id,
+              codigo: dm.disciplina.codigo,
+              nome: dm.disciplina.nome,
+            },
+          })),
         }
       : null,
     ofertas: t.ofertas.map((of) => ({
@@ -522,7 +544,13 @@ export async function getDadosTurmasEOfertas() {
         id: p.id,
         numero: p.numero,
         nome: `${p.numero}º Período`,
-        disciplinas: p.disciplinas,
+        disciplinas: p.disciplinas.map((dm) => ({
+          disciplina: {
+            id: dm.disciplina.id,
+            codigo: dm.disciplina.codigo,
+            nome: dm.disciplina.nome,
+          },
+        })),
       })),
     })),
   }));

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import InfoButton from "@/components/ui/InfoButton";
 import {
   criarSalaAction,
   alternarManutencaoSalaAction,
@@ -254,12 +255,15 @@ export default function SalasHorariosClient({
               Sem Salas Físicas
             </span>
           </div>
-          <h3 className="text-sm font-extrabold text-teal-950">
-            Reservado para Componentes Remotos e EAD
-          </h3>
-          <p className="text-xs text-teal-800 mt-1.5 leading-relaxed">
-            Aos sábados, as atividades remotas e disciplinas online são alocadas sem ocupar salas físicas do campus.
-          </p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-sm font-extrabold text-teal-950">
+              Reservado para Componentes Remotos e EAD
+            </h3>
+            <InfoButton
+              align="right"
+              text="Aos sábados, as atividades remotas e disciplinas online são alocadas sem ocupar salas físicas do campus."
+            />
+          </div>
         </div>
       </section>
 
@@ -416,10 +420,8 @@ export default function SalasHorariosClient({
                       {salaAtual.bloco} • {salaAtual.andar} (Capacidade:{" "}
                       {salaAtual.capacidade} lugares)
                     </h2>
+                    <InfoButton text="Gerencie bloqueios por horário, status de manutenção e visualize todas as turmas alocadas nesta sala." />
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Gerencie bloqueios por horário, status de manutenção e visualize todas as turmas alocadas nesta sala.
-                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -459,13 +461,11 @@ export default function SalasHorariosClient({
 
               {/* Bloqueios de Horário da Sala (DisponibilidadeSala - RN12) */}
               <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-                <div>
+                <div className="flex items-center gap-1.5">
                   <h3 className="text-sm font-extrabold text-slate-900">
                     Janelas de Indisponibilidade / Restrições de Horário
                   </h3>
-                  <p className="text-xs text-slate-500">
-                    Caso a sala esteja reservada para limpeza técnica, evento ou manutenção em determinado dia/horário, adicione a restrição abaixo para bloquear alocações nesse intervalo.
-                  </p>
+                  <InfoButton text="Caso a sala esteja reservada para limpeza técnica, evento ou manutenção em determinado dia/horário, adicione a restrição abaixo para bloquear alocações nesse intervalo." />
                 </div>
 
                 <form

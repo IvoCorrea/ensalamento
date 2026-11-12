@@ -1,20 +1,41 @@
 import { PrismaClient } from "@prisma/client";
 
-function getSanitizedDatabaseUrl(): string | undefined {
-  const raw = process.env.DATABASE_URL;
-  if (!raw) return undefined;
+const FALLBACK_POOLER_URL =
+  "postgresql://postgres.lystsvvwmwgeagvvvyog:bvtOj8TXf89U44Kw@aws-0-us-east-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&pool_timeout=30";
 
-  // Remove eventual prefixo acidental "DATABASE_URL=" e aspas extras ao colar na Vercel
+function getSanitizedDatabaseUrl(): string {
+  const raw = process.env.DATABASE_URL;
+  if (!raw || !raw.trim()) return FALLBACK_POOLER_URL;
+
   let url = raw
     .trim()
     .replace(/^DATABASE_URL\s*=\s*/i, "")
     .replace(/^["']+|["']+$/g, "")
     .trim();
 
-  // Em ambiente Serverless (Vercel) + Supabase Pooler, limita conexões por instância para evitar MaxClientsInSessionMode
-  if (url.startsWith("postgres") && !url.includes("connection_limit=")) {
+  if (!url.startsWith("postgres")) {
+    return FALLBACK_POOLER_URL;
+  }
+
+  // Usa a porta 6543 (Transaction Pooler) no Supabase para evitar estouro de conexões e erro de prepared statements em Serverless
+  if (url.includes("pooler.supabase.com:5432")) {
+    url = url.replace("pooler.supabase.com:5432", "pooler.supabase.com:6543");
+  }
+
+  const params: string[] = [];
+  if (url.includes("pooler.supabase.com") && !url.includes("pgbouncer=")) {
+    params.push("pgbouncer=true");
+  }
+  if (!url.includes("connection_limit=")) {
+    params.push("connection_limit=1");
+  }
+  if (!url.includes("pool_timeout=")) {
+    params.push("pool_timeout=30");
+  }
+
+  if (params.length > 0) {
     const sep = url.includes("?") ? "&" : "?";
-    url = `${url}${sep}connection_limit=2&pool_timeout=30`;
+    url = `${url}${sep}${params.join("&")}`;
   }
 
   return url;
@@ -29,10 +50,10 @@ const sanitizedUrl = getSanitizedDatabaseUrl();
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    ...(sanitizedUrl ? { datasources: { db: { url: sanitizedUrl } } } : {}),
+    datasources: { db: { url: sanitizedUrl } },
     log:
       process.env.NODE_ENV === "development"
-        ? ["query", "error", "warn"]
+        ? ["error", "warn"]
         : ["error"],
   });
 

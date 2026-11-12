@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import InfoButton from "@/components/ui/InfoButton";
 import { atualizarStatusPropostaAction } from "@/app/actions/grade-actions";
 
 interface PropostaItem {
@@ -204,22 +205,25 @@ export default function ValidacaoPropostaClient({
             <span className="text-[11px] font-black uppercase tracking-widest opacity-75">
               Resultado da Auditoria da Grade
             </span>
-            <h2 className="text-xl font-black mt-1">
-              {validacao.statusValidacao === "VALIDA_COMPLETA" &&
-                "✓ Proposta Válida e Completa"}
-              {validacao.statusValidacao === "VALIDA_PARCIAL" &&
-                "⚠ Proposta Válida Parcialmente (Sem Conflitos, mas Incompleta)"}
-              {validacao.statusValidacao === "COM_CONFLITOS" &&
-                "✕ Proposta com Conflitos Detectados"}
-            </h2>
-            <p className="text-xs mt-1 opacity-90">
-              {validacao.statusValidacao === "VALIDA_COMPLETA" &&
-                "Todas as atividades do semestre estão alocadas e nenhuma restrição de espaço ou horário foi violada. A proposta está pronta para confirmação oficial."}
-              {validacao.statusValidacao === "VALIDA_PARCIAL" &&
-                `Não há conflito de salas ou horários nas ${validacao.totalAlocacoes} aulas alocadas, porém ainda existem ${validacao.componentesPendentes} atividade(s) aguardando horário/sala.`}
-              {validacao.statusValidacao === "COM_CONFLITOS" &&
-                `Foram detectadas ${validacao.totalConflitos} sobreposição(ões) ou restrição(ões) não atendidas (choque de sala, choque de turma ou capacidade insuficiente). Corrija os conflitos antes de oficializar a grade.`}
-            </p>
+            <div className="flex items-center gap-2 mt-1">
+              <h2 className="text-xl font-black">
+                {validacao.statusValidacao === "VALIDA_COMPLETA" &&
+                  "✓ Proposta Válida e Completa"}
+                {validacao.statusValidacao === "VALIDA_PARCIAL" &&
+                  "⚠ Proposta Válida Parcialmente (Sem Conflitos, mas Incompleta)"}
+                {validacao.statusValidacao === "COM_CONFLITOS" &&
+                  "✕ Proposta com Conflitos Detectados"}
+              </h2>
+              <InfoButton
+                text={
+                  validacao.statusValidacao === "VALIDA_COMPLETA"
+                    ? "Todas as atividades do semestre estão alocadas e nenhuma restrição de espaço ou horário foi violada. A proposta está pronta para confirmação oficial."
+                    : validacao.statusValidacao === "VALIDA_PARCIAL"
+                    ? `Não há conflito de salas ou horários nas ${validacao.totalAlocacoes} aulas alocadas, porém ainda existem ${validacao.componentesPendentes} atividade(s) aguardando horário/sala.`
+                    : `Foram detectadas ${validacao.totalConflitos} sobreposição(ões) ou restrição(ões) não atendidas (choque de sala, choque de turma ou capacidade insuficiente). Corrija os conflitos antes de oficializar a grade.`
+                }
+              />
+            </div>
           </div>
 
           <Link
@@ -272,13 +276,11 @@ export default function ValidacaoPropostaClient({
         {/* Lista de Conflitos */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-            <div>
+            <div className="flex items-center gap-1.5">
               <h3 className="text-sm font-extrabold text-slate-900">
                 1. Relatório de Conflitos de Horários e Salas
               </h3>
-              <p className="text-xs text-slate-500">
-                Verificação de sobreposições de sala, choque de horários e capacidade física
-              </p>
+              <InfoButton text="Verificação de sobreposições de sala, choque de horários de turmas e capacidade física." />
             </div>
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-black ${
@@ -324,13 +326,11 @@ export default function ValidacaoPropostaClient({
         {/* Lista de Atividades Não Alocadas */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-            <div>
+            <div className="flex items-center gap-1.5">
               <h3 className="text-sm font-extrabold text-slate-900">
                 2. Atividades Não Alocadas e Diagnóstico
               </h3>
-              <p className="text-xs text-slate-500">
-                Lista de disciplinas com componentes pendentes de alocação
-              </p>
+              <InfoButton text="Lista de disciplinas com componentes pendentes de alocação no semestre e diagnóstico automático de salas disponíveis." />
             </div>
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-black ${
