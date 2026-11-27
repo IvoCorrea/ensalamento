@@ -564,6 +564,11 @@ export default function GradeAlocacaoClient({
       {/* ===================================================================== */}
       {/* MODO 1: VISÃO POR TURMA (Multi-Turma + Sua Turma vs Outras Turmas)     */}
       {/* ===================================================================== */}
+      {modoVisao === "TURMA" && !turmaAtual && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+          Nenhuma turma disponível para exibição na grade.
+        </div>
+      )}
       {modoVisao === "TURMA" && turmaAtual && (
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white">
@@ -822,6 +827,11 @@ export default function GradeAlocacaoClient({
       {/* ===================================================================== */}
       {/* MODO 2: VISÃO POR SALA FÍSICA (Ocupação Semanal da Sala) */}
       {/* ===================================================================== */}
+      {modoVisao === "SALA" && !salaAtual && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+          Nenhuma sala física disponível para exibição na grade.
+        </div>
+      )}
       {modoVisao === "SALA" && salaAtual && (
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white">

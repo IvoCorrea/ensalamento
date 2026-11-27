@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDadosDashboard } from "@/lib/services/grade-service";
 import InfoButton from "@/components/ui/InfoButton";
+import DbStatusBanner from "@/components/ui/DbStatusBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,8 @@ export default async function DashboardHomePage() {
 
   return (
     <main className="flex-1 p-6 lg:p-8 space-y-6 max-w-[1500px] w-full mx-auto">
+      <DbStatusBanner erro={data.erroBanco} />
+
       {/* Cabeçalho Executivo */}
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
         <div>

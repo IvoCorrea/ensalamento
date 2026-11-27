@@ -16,7 +16,7 @@ export default function InfoButton({
   variant = "light",
 }: InfoButtonProps) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -38,7 +38,7 @@ export default function InfoButton({
       : "left-0";
 
   return (
-    <div
+    <span
       ref={ref}
       className="relative inline-flex items-center align-middle"
       onMouseEnter={() => setOpen(true)}
@@ -62,17 +62,18 @@ export default function InfoButton({
       </button>
 
       {open && (
-        <div
-          className={`absolute z-50 top-full mt-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-normal leading-relaxed shadow-xl border border-slate-700 ${alignClass}`}
+        <span
+          role="tooltip"
+          className={`block absolute z-50 top-full mt-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-normal leading-relaxed shadow-xl border border-slate-700 ${alignClass}`}
         >
           {title && (
-            <div className="font-extrabold text-white mb-1 text-[11px] uppercase tracking-wider">
+            <span className="block font-extrabold text-white mb-1 text-[11px] uppercase tracking-wider">
               {title}
-            </div>
+            </span>
           )}
-          <p className="text-slate-200 font-normal">{text}</p>
-        </div>
+          <span className="block text-slate-200 font-normal">{text}</span>
+        </span>
       )}
-    </div>
+    </span>
   );
 }

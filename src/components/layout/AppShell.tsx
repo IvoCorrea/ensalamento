@@ -82,26 +82,28 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 : pathname.startsWith(item.href);
 
             return (
-              <Link
+              <div
                 key={item.href}
-                href={item.href}
-                className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-all shrink-0 lg:shrink ${
+                className={`group flex items-center justify-between rounded-xl transition-all shrink-0 lg:shrink ${
                   isActive
                     ? "bg-blue-600 text-white shadow-sm"
                     : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
                 }`}
               >
-                <span className="text-xs font-bold tracking-tight">
+                <Link
+                  href={item.href}
+                  className="flex-1 px-3.5 py-2.5 text-xs font-bold tracking-tight"
+                >
                   {item.label}
-                </span>
-                <span className="hidden lg:inline-flex">
+                </Link>
+                <span className="hidden lg:inline-flex pr-3">
                   <InfoButton
                     text={item.info}
                     align="left"
                     variant="dark"
                   />
                 </span>
-              </Link>
+              </div>
             );
           })}
         </nav>

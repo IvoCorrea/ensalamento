@@ -1,14 +1,16 @@
 import { getDadosSalasEHorarios } from "@/lib/services/grade-service";
 import SalasHorariosClient from "@/components/salas/SalasHorariosClient";
 import InfoButton from "@/components/ui/InfoButton";
+import DbStatusBanner from "@/components/ui/DbStatusBanner";
 
 export const dynamic = "force-dynamic";
 
 export default async function SalasEHorariosPage() {
-  const { salas, slotsManha, slotsNoite } = await getDadosSalasEHorarios();
+  const { salas, slotsManha, slotsNoite, erroBanco } = await getDadosSalasEHorarios();
 
   return (
     <main className="flex-1 p-6 lg:p-8 space-y-6 max-w-[1500px] w-full mx-auto">
+      <DbStatusBanner erro={erroBanco} />
       <header className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
         <span className="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wide">
           Espaços Físicos e Horários

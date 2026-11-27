@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
 const FALLBACK_POOLER_URL =
-  "postgresql://postgres.lystsvvwmwgeagvvvyog:bvtOj8TXf89U44Kw@aws-0-us-east-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&pool_timeout=30";
+  "postgresql://postgres.lystsvvwmwgeagvvvyog:bvtOj8TXf89U44Kw@aws-0-us-east-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&pool_timeout=10&connect_timeout=5";
 
 function getSanitizedDatabaseUrl(): string {
   const raw = process.env.DATABASE_URL;
@@ -30,7 +30,10 @@ function getSanitizedDatabaseUrl(): string {
     params.push("connection_limit=1");
   }
   if (!url.includes("pool_timeout=")) {
-    params.push("pool_timeout=30");
+    params.push("pool_timeout=10");
+  }
+  if (!url.includes("connect_timeout=")) {
+    params.push("connect_timeout=5");
   }
 
   if (params.length > 0) {

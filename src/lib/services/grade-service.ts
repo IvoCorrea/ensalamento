@@ -189,10 +189,40 @@ export async function validarPropostaDoBanco(
   };
 }
 
+function formatarErroConexaoBanco(error: unknown): string {
+  const msg = error instanceof Error ? error.message : String(error);
+  if (
+    msg.includes("Can't reach database server") ||
+    msg.includes("ENOTFOUND") ||
+    msg.includes("ECONNREFUSED") ||
+    msg.includes("ETIMEDOUT") ||
+    msg.includes("Tenant or user not found")
+  ) {
+    return "O servidor do banco de dados no Supabase está inacessível ou pausado por inatividade (projetos gratuitos pausam após 7 dias sem uso). Acesse o painel do Supabase, clique em 'Restore project' (ou atualize a variável DATABASE_URL) e clique em 'Tentar Reconectar'.";
+  }
+  return `Falha ao consultar o banco de dados: ${msg}`;
+}
+
+function mapearSlotsPadrao() {
+  return {
+    slotsManha: SLOTS_MANHA.map((s) => ({
+      inicio: s.horaInicio,
+      fim: s.horaFim,
+      label: s.label,
+    })),
+    slotsNoite: SLOTS_NOITE.map((s) => ({
+      inicio: s.horaInicio,
+      fim: s.horaFim,
+      label: s.label,
+    })),
+  };
+}
+
 /**
  * 1. Dados para o Painel Inicial (Dashboard Executivo)
  */
 export async function getDadosDashboard() {
+  try {
   const [
     cursos,
     matrizes,
@@ -299,6 +329,7 @@ export async function getDadosDashboard() {
   };
 
   return {
+    erroBanco: null as string | null,
     periodoLetivo,
     cursos,
     matrizes,
@@ -312,12 +343,45 @@ export async function getDadosDashboard() {
     validacaoAtual,
     resumo,
   };
+  } catch (error) {
+    console.error("[getDadosDashboard] Erro ao consultar banco:", error);
+    return {
+      erroBanco: formatarErroConexaoBanco(error),
+      periodoLetivo: null,
+      cursos: [],
+      matrizes: [],
+      disciplinas: [],
+      turmas: [],
+      salas: [],
+      periodosLetivos: [],
+      propostas: [],
+      propostaAtiva: null,
+      relatorioAtivo: null,
+      validacaoAtual: null,
+      resumo: {
+        totalCursos: 0,
+        totalMatrizes: 0,
+        totalDisciplinas: 0,
+        totalTurmas: 0,
+        turmasManha: 0,
+        turmasNoite: 0,
+        totalSalas: 0,
+        salasAtivas: 0,
+        salasManutencao: 0,
+        totalComponentes: 0,
+        componentesAlocados: 0,
+        componentesPendentes: 0,
+        totalConflitos: 0,
+      },
+    };
+  }
 }
 
 /**
  * 2. Dados para a Tela de Cursos, Matrizes e Disciplinas (/cursos)
  */
 export async function getDadosCursosEMatrizes() {
+  try {
   const [cursosBanco, disciplinasBanco] = await Promise.all([
     prisma.curso.findMany({
       include: {
@@ -413,13 +477,22 @@ export async function getDadosCursosEMatrizes() {
     })),
   }));
 
-  return { cursos, disciplinas };
+  return { cursos, disciplinas, erroBanco: null as string | null };
+  } catch (error) {
+    console.error("[getDadosCursosEMatrizes] Erro ao consultar banco:", error);
+    return {
+      cursos: [],
+      disciplinas: [],
+      erroBanco: formatarErroConexaoBanco(error),
+    };
+  }
 }
 
 /**
  * 3. Dados para a Tela de Turmas e Ofertas (/turmas)
  */
 export async function getDadosTurmasEOfertas() {
+  try {
   const [turmasBanco, cursosBanco, disciplinasBanco, periodosLetivos] =
     await Promise.all([
       prisma.turma.findMany({
@@ -562,13 +635,31 @@ export async function getDadosTurmasEOfertas() {
     cargaHorariaTotal: d.chTotal,
   }));
 
-  return { turmas, cursos, disciplinas, periodosLetivos };
+  return {
+    turmas,
+    cursos,
+    disciplinas,
+    periodosLetivos,
+    erroBanco: null as string | null,
+  };
+  } catch (error) {
+    console.error("[getDadosTurmasEOfertas] Erro ao consultar banco:", error);
+    return {
+      turmas: [],
+      cursos: [],
+      disciplinas: [],
+      periodosLetivos: [],
+      erroBanco: formatarErroConexaoBanco(error),
+    };
+  }
 }
 
 /**
  * 4. Dados para a Tela de Salas e Horários (/salas)
  */
 export async function getDadosSalasEHorarios() {
+  const { slotsManha, slotsNoite } = mapearSlotsPadrao();
+  try {
   const salasBanco = await prisma.sala.findMany({
     include: {
       disponibilidade: {
@@ -623,25 +714,24 @@ export async function getDadosSalasEHorarios() {
     })),
   }));
 
-  const slotsManha = SLOTS_MANHA.map((s) => ({
-    inicio: s.horaInicio,
-    fim: s.horaFim,
-    label: s.label,
-  }));
-
-  const slotsNoite = SLOTS_NOITE.map((s) => ({
-    inicio: s.horaInicio,
-    fim: s.horaFim,
-    label: s.label,
-  }));
-
-  return { salas, slotsManha, slotsNoite };
+  return { salas, slotsManha, slotsNoite, erroBanco: null as string | null };
+  } catch (error) {
+    console.error("[getDadosSalasEHorarios] Erro ao consultar banco:", error);
+    return {
+      salas: [],
+      slotsManha,
+      slotsNoite,
+      erroBanco: formatarErroConexaoBanco(error),
+    };
+  }
 }
 
 /**
  * 5 & 6. Dados Completos para Grade e Alocação (/grade) e Validação (/validacao)
  */
 export async function getDadosGradeCompleta(propostaId?: string) {
+  const { slotsManha, slotsNoite } = mapearSlotsPadrao();
+  try {
   const [todasTurmas, todasSalas, todasPropostas, periodosLetivos] =
     await Promise.all([
       prisma.turma.findMany({
@@ -865,19 +955,8 @@ export async function getDadosGradeCompleta(propostaId?: string) {
       }
     : null;
 
-  const slotsManha = SLOTS_MANHA.map((s) => ({
-    inicio: s.horaInicio,
-    fim: s.horaFim,
-    label: s.label,
-  }));
-
-  const slotsNoite = SLOTS_NOITE.map((s) => ({
-    inicio: s.horaInicio,
-    fim: s.horaFim,
-    label: s.label,
-  }));
-
   return {
+    erroBanco: null as string | null,
     proposta,
     propostaAtual,
     propostas,
@@ -894,4 +973,25 @@ export async function getDadosGradeCompleta(propostaId?: string) {
     slotsManha,
     slotsNoite,
   };
+  } catch (error) {
+    console.error("[getDadosGradeCompleta] Erro ao consultar banco:", error);
+    return {
+      erroBanco: formatarErroConexaoBanco(error),
+      proposta: null,
+      propostaAtual: null,
+      propostas: [],
+      todasPropostas: [],
+      turmas: [],
+      todasTurmas: [],
+      salas: [],
+      todasSalas: [],
+      alocacoes: [],
+      componentesNaoAlocados: [],
+      periodosLetivos: [],
+      validacao: null,
+      relatorioValidacao: null,
+      slotsManha,
+      slotsNoite,
+    };
+  }
 }
