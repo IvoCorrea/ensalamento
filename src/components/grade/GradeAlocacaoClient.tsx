@@ -372,7 +372,7 @@ export default function GradeAlocacaoClient({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+              <label className="block text-[10px] font-normal uppercase tracking-wider text-slate-400 mb-1">
                 Proposta de Grade Ativa
               </label>
               <select
@@ -382,7 +382,7 @@ export default function GradeAlocacaoClient({
                     `/grade?proposta=${e.target.value}&turma=${turmaSelecionadaCodigo}`
                   )
                 }
-                className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-900"
+                className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-normal text-slate-900"
               >
                 {propostas.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -396,7 +396,7 @@ export default function GradeAlocacaoClient({
               <div className="pt-4">
                 <Link
                   href={`/validacao?proposta=${propostaAtual?.id ?? ""}`}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border ${
                     validacao.statusValidacao === "VALIDA_COMPLETA"
                       ? "bg-emerald-50 border-emerald-300 text-emerald-800"
                       : validacao.statusValidacao === "VALIDA_PARCIAL"
@@ -422,7 +422,7 @@ export default function GradeAlocacaoClient({
               type="button"
               disabled={isPending}
               onClick={handleGerarPropostaAutomatica}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-xs transition-colors cursor-pointer"
             >
               {isPending
                 ? "Gerando Proposta Automática..."
@@ -437,7 +437,7 @@ export default function GradeAlocacaoClient({
             <button
               type="button"
               onClick={() => setModoVisao("TURMA")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
                 modoVisao === "TURMA"
                   ? "bg-slate-900 text-white shadow-2xs"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -448,7 +448,7 @@ export default function GradeAlocacaoClient({
             <button
               type="button"
               onClick={() => setModoVisao("SALA")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
                 modoVisao === "SALA"
                   ? "bg-slate-900 text-white shadow-2xs"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -459,7 +459,7 @@ export default function GradeAlocacaoClient({
             <button
               type="button"
               onClick={() => setModoVisao("MAPA")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
                 modoVisao === "MAPA"
                   ? "bg-slate-900 text-white shadow-2xs"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -472,7 +472,7 @@ export default function GradeAlocacaoClient({
           {/* Seletor Rápido de Turmas em Pílulas quando na Visão por Turma */}
           {modoVisao === "TURMA" && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-500 mr-1">
+              <span className="text-[11px] font-medium text-slate-500 mr-1">
                 Selecionar Turma:
               </span>
               {turmas.map((t) => (
@@ -480,7 +480,7 @@ export default function GradeAlocacaoClient({
                   key={t.id}
                   type="button"
                   onClick={() => setTurmaSelecionadaCodigo(t.codigo)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                     t.codigo === turmaAtual?.codigo
                       ? "bg-blue-600 text-white shadow-2xs"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -499,7 +499,7 @@ export default function GradeAlocacaoClient({
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border text-xs font-bold flex items-center justify-between ${
+          className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between ${
             feedback.tipo === "ok"
               ? "bg-emerald-50 border-emerald-300 text-emerald-800"
               : "bg-red-50 border-red-300 text-red-800"
@@ -508,7 +508,7 @@ export default function GradeAlocacaoClient({
           <span>{feedback.msg}</span>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-black px-2"
+            className="text-slate-500 hover:text-slate-800 font-medium px-2"
           >
             ✕
           </button>
@@ -520,7 +520,7 @@ export default function GradeAlocacaoClient({
         <section className="bg-amber-50/90 border border-amber-300 rounded-2xl p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <h3 className="text-xs font-black uppercase tracking-wider text-amber-900">
+              <h3 className="text-xs font-medium uppercase tracking-wider text-amber-900">
                 ⏳ Atividades Aguardando Alocação na Grade ({componentesNaoAlocados.length} no semestre • {pendentesDaTurmaAtual.length} na turma {turmaAtual?.codigo})
               </h3>
               <InfoButton text="Clique em qualquer atividade abaixo para alocar manualmente em uma sala/horário ou use o botão de geração automática acima." />
@@ -533,11 +533,11 @@ export default function GradeAlocacaoClient({
                 key={comp.id}
                 className="flex items-center gap-2.5 bg-white px-3 py-2 rounded-xl border border-amber-300 shadow-2xs text-xs"
               >
-                <span className="px-2 py-0.5 rounded bg-slate-900 text-white font-black text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
                   {comp.oferta.turma.codigo}
                 </span>
                 <div>
-                  <div className="font-bold text-slate-900">
+                  <div className="font-normal text-slate-900">
                     {comp.oferta.disciplina.nome}
                   </div>
                   <div className="text-[10px] text-slate-500">
@@ -551,7 +551,7 @@ export default function GradeAlocacaoClient({
                 <button
                   type="button"
                   onClick={() => abrirModalAlocarPendente(comp)}
-                  className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px]"
+                  className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-[11px]"
                 >
                   Alocar →
                 </button>
@@ -574,19 +574,19 @@ export default function GradeAlocacaoClient({
           <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-black text-sm">
+                <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-medium text-sm">
                   Turma {turmaAtual.codigo}
                 </span>
-                <span className="px-2.5 py-0.5 rounded bg-slate-800 text-blue-300 font-bold text-xs">
+                <span className="px-2.5 py-0.5 rounded bg-slate-800 text-blue-300 font-medium text-xs">
                   {turmaAtual.turno === "MANHA"
                     ? "Turno Manhã (07:30 - 10:50)"
                     : "Turno Noite (18:30 - 21:50)"}
                 </span>
-                <span className="px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-xs">
+                <span className="px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium text-xs">
                   {turmaAtual.qtdAlunos} alunos estimados
                 </span>
               </div>
-              <h2 className="text-lg font-extrabold mt-2">
+              <h2 className="text-lg font-medium mt-2">
                 {turmaAtual.curso.nome}{" "}
                 {turmaAtual.periodoCurricular
                   ? `• ${turmaAtual.periodoCurricular.numero}º Período`
@@ -595,7 +595,7 @@ export default function GradeAlocacaoClient({
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
+              <label className="flex items-center gap-2 text-xs font-normal text-slate-300 cursor-pointer bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
                 <input
                   type="checkbox"
                   checked={mostrarOutrasTurmas}
@@ -607,7 +607,7 @@ export default function GradeAlocacaoClient({
 
               <Link
                 href={`/turmas?turma=${turmaAtual.id}`}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700"
+                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-normal text-xs border border-slate-700"
               >
                 Gerenciar Ofertas da Turma →
               </Link>
@@ -617,7 +617,7 @@ export default function GradeAlocacaoClient({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse table-fixed min-w-[1100px]">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs font-extrabold">
+                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs font-medium">
                   <th className="w-32 py-3.5 px-3 text-center border-r border-slate-200">
                     Horários ({turmaAtual.turno})
                   </th>
@@ -639,10 +639,10 @@ export default function GradeAlocacaoClient({
                   <tr key={slot.inicio} className="align-top">
                     {/* Coluna do Bloco de 50m */}
                     <td className="py-4 px-3 border-r border-slate-200 bg-slate-50 text-center align-middle">
-                      <div className="font-black text-slate-900 text-xs">
+                      <div className="font-medium text-slate-900 text-xs">
                         {slot.inicio} - {slot.fim}
                       </div>
-                      <div className="text-[10px] font-semibold text-slate-400 mt-0.5">
+                      <div className="text-[10px] font-normal text-slate-400 mt-0.5">
                         {slotIdx + 1}º Bloco (50m)
                       </div>
                     </td>
@@ -678,7 +678,7 @@ export default function GradeAlocacaoClient({
                         >
                           {/* Bloco SUA TURMA */}
                           <div>
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+                            <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400 mb-1">
                               Sua Turma ({turmaAtual.codigo})
                             </div>
                             {suaTurmaAlocs.length === 0 ? (
@@ -699,16 +699,16 @@ export default function GradeAlocacaoClient({
                                     }`}
                                   >
                                     <div className="flex items-center justify-between gap-1">
-                                      <span className="px-1.5 py-0.5 rounded bg-blue-700 text-white font-black text-[10px]">
+                                      <span className="px-1.5 py-0.5 rounded bg-blue-700 text-white font-medium text-[10px]">
                                         {aloc.sala
                                           ? `Sala ${aloc.sala.codigo}`
                                           : "Sem Sala"}
                                       </span>
-                                      <span className="text-[10px] font-bold text-blue-900">
+                                      <span className="text-[10px] font-medium text-blue-900">
                                         {aloc.horaInicio}-{aloc.horaFim}
                                       </span>
                                     </div>
-                                    <div className="font-extrabold text-slate-900 mt-1.5 leading-snug">
+                                    <div className="font-normal text-slate-900 mt-1.5 leading-snug">
                                       {aloc.componente.oferta.disciplina.nome}
                                     </div>
                                     <div className="flex items-center justify-between mt-1.5 text-[10px] text-slate-600">
@@ -718,13 +718,13 @@ export default function GradeAlocacaoClient({
                                           : "Remoto"}
                                       </span>
                                       {aloc.sala && (
-                                        <span className="font-bold">
+                                        <span className="font-medium">
                                           {turmaAtual.qtdAlunos}/
                                           {aloc.sala.capacidade} lug.
                                         </span>
                                       )}
                                     </div>
-                                    <div className="mt-1 text-[9px] font-bold text-blue-700 underline">
+                                    <div className="mt-1 text-[9px] font-medium text-blue-700 underline">
                                       Clique para trocar sala/horário
                                     </div>
                                   </div>
@@ -737,7 +737,7 @@ export default function GradeAlocacaoClient({
                           {mostrarOutrasTurmas &&
                             outrasTurmasAlocs.length > 0 && (
                               <div className="pt-2 border-t border-slate-100">
-                                <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+                                <div className="text-[9px] font-medium uppercase tracking-wider text-slate-400 mb-1">
                                   Outras Turmas ({outrasTurmasAlocs.length})
                                 </div>
                                 <div className="space-y-1">
@@ -747,7 +747,7 @@ export default function GradeAlocacaoClient({
                                       onClick={() => abrirModalEdicao(ot)}
                                       className="p-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer text-[10px]"
                                     >
-                                      <div className="flex items-center justify-between font-bold text-slate-700">
+                                      <div className="flex items-center justify-between font-medium text-slate-700">
                                         <span>
                                           {ot.componente.oferta.turma.codigo}
                                         </span>
@@ -776,7 +776,7 @@ export default function GradeAlocacaoClient({
                         className="p-3 bg-teal-50/40 align-top space-y-3"
                       >
                         <div className="p-2.5 rounded-xl bg-teal-100/80 border border-teal-300 text-teal-950 flex items-center justify-between gap-1.5">
-                          <div className="font-black text-[11px] uppercase">
+                          <div className="font-medium text-[11px] uppercase">
                             Sábado • Atividades Online / Remotas
                           </div>
                           <InfoButton
@@ -797,18 +797,18 @@ export default function GradeAlocacaoClient({
                               className="p-3 rounded-xl bg-white border border-teal-300 shadow-2xs space-y-1.5 cursor-pointer hover:border-teal-500"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="px-2 py-0.5 rounded bg-teal-700 text-white font-black text-[10px]">
+                                <span className="px-2 py-0.5 rounded bg-teal-700 text-white font-medium text-[10px]">
                                   {aloc.componente.oferta.modalidade} (
                                   {aloc.componente.tipo})
                                 </span>
-                                <span className="text-[10px] font-bold text-teal-800">
+                                <span className="text-[10px] font-medium text-teal-800">
                                   {aloc.horaInicio}-{aloc.horaFim}
                                 </span>
                               </div>
-                              <div className="font-extrabold text-slate-900">
+                              <div className="font-normal text-slate-900">
                                 {aloc.componente.oferta.disciplina.nome}
                               </div>
-                              <div className="text-[10px] font-semibold text-teal-700">
+                              <div className="text-[10px] font-normal text-teal-700">
                                 💻 Ambiente Virtual • Sem Sala Física
                               </div>
                             </div>
@@ -837,13 +837,13 @@ export default function GradeAlocacaoClient({
           <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white">
             <div className="flex flex-wrap items-center gap-3">
               <div>
-                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                <label className="block text-[10px] font-normal uppercase text-slate-400 mb-1">
                   Selecionar Sala Física
                 </label>
                 <select
                   value={salaAtual.id}
                   onChange={(e) => setSalaSelecionadaId(e.target.value)}
-                  className="rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-extrabold text-white"
+                  className="rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-normal text-white"
                 >
                   {salas.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -855,14 +855,14 @@ export default function GradeAlocacaoClient({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                <label className="block text-[10px] font-normal uppercase text-slate-400 mb-1">
                   Turno Exibido
                 </label>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setTurnoSalaVisao("MANHA")}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold ${
+                    className={`px-3 py-2 rounded-xl text-xs font-medium ${
                       turnoSalaVisao === "MANHA"
                         ? "bg-amber-500 text-slate-950"
                         : "bg-slate-800 text-slate-300"
@@ -873,7 +873,7 @@ export default function GradeAlocacaoClient({
                   <button
                     type="button"
                     onClick={() => setTurnoSalaVisao("NOITE")}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold ${
+                    className={`px-3 py-2 rounded-xl text-xs font-medium ${
                       turnoSalaVisao === "NOITE"
                         ? "bg-blue-600 text-white"
                         : "bg-slate-800 text-slate-300"
@@ -886,7 +886,7 @@ export default function GradeAlocacaoClient({
             </div>
 
             <div className="text-right">
-              <div className="text-sm font-black">
+              <div className="text-sm font-medium">
                 Sala {salaAtual.codigo} • Capacidade: {salaAtual.capacidade}{" "}
                 lugares
               </div>
@@ -899,7 +899,7 @@ export default function GradeAlocacaoClient({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse table-fixed min-w-[950px]">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs font-extrabold">
+                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs font-medium">
                   <th className="w-32 py-3.5 px-3 text-center border-r border-slate-200">
                     Horário ({turnoSalaVisao})
                   </th>
@@ -916,7 +916,7 @@ export default function GradeAlocacaoClient({
               <tbody className="divide-y divide-slate-200 text-xs">
                 {slotsAtivosSala.map((slot) => (
                   <tr key={slot.inicio}>
-                    <td className="py-4 px-3 border-r border-slate-200 bg-slate-50 text-center font-black text-slate-800">
+                    <td className="py-4 px-3 border-r border-slate-200 bg-slate-50 text-center font-medium text-slate-800">
                       {slot.inicio} - {slot.fim}
                     </td>
                     {DIAS_SEMANA.map((dia) => {
@@ -950,12 +950,12 @@ export default function GradeAlocacaoClient({
                           className="p-2.5 border-r border-slate-200 align-top"
                         >
                           {salaAtual.emManutencao && (
-                            <div className="p-2 rounded-lg bg-red-100 text-red-800 font-bold text-[10px] mb-1">
+                            <div className="p-2 rounded-lg bg-red-100 text-red-800 font-medium text-[10px] mb-1">
                               ⚠ Sala em Manutenção Geral
                             </div>
                           )}
                           {restricao && (
-                            <div className="p-2 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold text-[10px] mb-1">
+                            <div className="p-2 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-medium text-[10px] mb-1">
                               🔒 Bloqueada: {restricao.motivo}
                             </div>
                           )}
@@ -971,15 +971,15 @@ export default function GradeAlocacaoClient({
                                 className="p-2.5 rounded-xl bg-blue-50 border border-blue-300 cursor-pointer hover:border-blue-500 space-y-1"
                               >
                                 <div className="flex items-center justify-between">
-                                  <span className="px-2 py-0.5 rounded bg-slate-900 text-white font-black text-[10px]">
+                                  <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
                                     Turma {aloc.componente.oferta.turma.codigo}
                                   </span>
-                                  <span className="text-[10px] font-bold text-blue-800">
+                                  <span className="text-[10px] font-medium text-blue-800">
                                     {aloc.componente.oferta.turma.qtdAlunos}/
                                     {salaAtual.capacidade} lug.
                                   </span>
                                 </div>
-                                <div className="font-extrabold text-slate-900">
+                                <div className="font-normal text-slate-900">
                                   {aloc.componente.oferta.disciplina.nome}
                                 </div>
                                 <div className="text-[10px] text-slate-500">
@@ -1007,7 +1007,7 @@ export default function GradeAlocacaoClient({
           <div className="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white">
             <div className="flex flex-wrap items-center gap-3">
               <div>
-                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                <label className="block text-[10px] font-normal uppercase text-slate-400 mb-1">
                   Dia da Semana
                 </label>
                 <div className="flex items-center gap-1">
@@ -1016,7 +1016,7 @@ export default function GradeAlocacaoClient({
                       key={d.key}
                       type="button"
                       onClick={() => setDiaMapaVisao(d.key)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
                         diaMapaVisao === d.key
                           ? "bg-blue-600 text-white"
                           : "bg-slate-800 text-slate-300"
@@ -1029,14 +1029,14 @@ export default function GradeAlocacaoClient({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                <label className="block text-[10px] font-normal uppercase text-slate-400 mb-1">
                   Turno
                 </label>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setTurnoSalaVisao("MANHA")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
                       turnoSalaVisao === "MANHA"
                         ? "bg-amber-500 text-slate-950"
                         : "bg-slate-800 text-slate-300"
@@ -1047,7 +1047,7 @@ export default function GradeAlocacaoClient({
                   <button
                     type="button"
                     onClick={() => setTurnoSalaVisao("NOITE")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
                       turnoSalaVisao === "NOITE"
                         ? "bg-blue-600 text-white"
                         : "bg-slate-800 text-slate-300"
@@ -1063,7 +1063,7 @@ export default function GradeAlocacaoClient({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-extrabold">
+                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-medium">
                   <th className="py-3 px-4 text-left border-r border-slate-200">
                     Sala Física / Capacidade
                   </th>
@@ -1081,7 +1081,7 @@ export default function GradeAlocacaoClient({
                 {salas.map((s) => (
                   <tr key={s.id}>
                     <td className="py-3 px-4 border-r border-slate-200 bg-slate-50">
-                      <div className="font-black text-slate-900">
+                      <div className="font-medium text-slate-900">
                         Sala {s.codigo}{" "}
                         {s.emManutencao && (
                           <span className="text-[10px] text-red-600">
@@ -1115,10 +1115,10 @@ export default function GradeAlocacaoClient({
                               onClick={() => abrirModalEdicao(aloc)}
                               className="p-2 rounded-lg bg-blue-50 border border-blue-200 cursor-pointer hover:border-blue-400"
                             >
-                              <div className="font-black text-blue-900">
+                              <div className="font-medium text-blue-900">
                                 {aloc.componente.oferta.turma.codigo}
                               </div>
-                              <div className="text-[11px] font-semibold text-slate-800 truncate">
+                              <div className="text-[11px] font-normal text-slate-800 truncate">
                                 {aloc.componente.oferta.disciplina.nome}
                               </div>
                             </div>
@@ -1149,18 +1149,18 @@ export default function GradeAlocacaoClient({
           >
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-black text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium text-[10px]">
                   Turma {alocacaoEditando.componente.oferta.turma.codigo} •{" "}
                   {alocacaoEditando.componente.oferta.turma.qtdAlunos} alunos
                 </span>
-                <h3 className="text-base font-black text-slate-900 mt-1">
+                <h3 className="text-base font-medium text-slate-900 mt-1">
                   Ajuste Manual: {alocacaoEditando.componente.oferta.disciplina.nome}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setAlocacaoEditando(null)}
-                className="text-slate-400 hover:text-slate-700 font-black"
+                className="text-slate-400 hover:text-slate-700 font-medium"
               >
                 ✕
               </button>
@@ -1168,7 +1168,7 @@ export default function GradeAlocacaoClient({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Dia da Semana
                 </label>
                 <select
@@ -1176,7 +1176,7 @@ export default function GradeAlocacaoClient({
                   onChange={(e) =>
                     setEditDia(e.target.value as AlocacaoItem["diaSemana"])
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
                 >
                   <option value="SEGUNDA">Segunda-feira</option>
                   <option value="TERCA">Terça-feira</option>
@@ -1188,26 +1188,26 @@ export default function GradeAlocacaoClient({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Hora Início
                 </label>
                 <input
                   type="text"
                   value={editHoraInicio}
                   onChange={(e) => setEditHoraInicio(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Hora Fim
                 </label>
                 <input
                   type="text"
                   value={editHoraFim}
                   onChange={(e) => setEditHoraFim(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
                 />
               </div>
             </div>
@@ -1215,14 +1215,14 @@ export default function GradeAlocacaoClient({
             {editDia !== "SABADO" &&
               alocacaoEditando.componente.requerSalaFisica && (
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-normal text-slate-600 mb-1">
                     Sala Física (Capacidade recomendada: mín.{" "}
                     {alocacaoEditando.componente.oferta.turma.qtdAlunos} lugares)
                   </label>
                   <select
                     value={editSalaId}
                     onChange={(e) => setEditSalaId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
                   >
                     <option value="">Sem sala física</option>
                     {salas.map((s) => (
@@ -1239,7 +1239,7 @@ export default function GradeAlocacaoClient({
                 </div>
               )}
 
-            <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-normal text-slate-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={forcarConflito}
@@ -1252,7 +1252,7 @@ export default function GradeAlocacaoClient({
               <button
                 type="button"
                 onClick={() => handleRemoverAlocacao(alocacaoEditando.id)}
-                className="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs"
+                className="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-normal text-xs"
               >
                 Desalocar Atividade
               </button>
@@ -1261,14 +1261,14 @@ export default function GradeAlocacaoClient({
                 <button
                   type="button"
                   onClick={() => setAlocacaoEditando(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
                 >
                   Salvar Alteração
                 </button>
@@ -1289,18 +1289,18 @@ export default function GradeAlocacaoClient({
           >
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-black text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium text-[10px]">
                   Turma {componenteAlocando.oferta.turma.codigo} •{" "}
                   {componenteAlocando.oferta.turma.qtdAlunos} alunos
                 </span>
-                <h3 className="text-base font-black text-slate-900 mt-1">
+                <h3 className="text-base font-medium text-slate-900 mt-1">
                   Alocar Manualmente: {componenteAlocando.oferta.disciplina.nome}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setComponenteAlocando(null)}
-                className="text-slate-400 hover:text-slate-700 font-black"
+                className="text-slate-400 hover:text-slate-700 font-medium"
               >
                 ✕
               </button>
@@ -1308,7 +1308,7 @@ export default function GradeAlocacaoClient({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Dia da Semana
                 </label>
                 <select
@@ -1316,7 +1316,7 @@ export default function GradeAlocacaoClient({
                   onChange={(e) =>
                     setNovoDia(e.target.value as AlocacaoItem["diaSemana"])
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
                 >
                   <option value="SEGUNDA">Segunda-feira</option>
                   <option value="TERCA">Terça-feira</option>
@@ -1328,39 +1328,39 @@ export default function GradeAlocacaoClient({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Hora Início
                 </label>
                 <input
                   type="text"
                   value={novoInicio}
                   onChange={(e) => setNovoInicio(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Hora Fim
                 </label>
                 <input
                   type="text"
                   value={novoFim}
                   onChange={(e) => setNovoFim(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
                 />
               </div>
             </div>
 
             {novoDia !== "SABADO" && componenteAlocando.requerSalaFisica && (
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Sala Física
                 </label>
                 <select
                   value={novaSalaId}
                   onChange={(e) => setNovaSalaId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
                 >
                   {salas.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -1375,14 +1375,14 @@ export default function GradeAlocacaoClient({
               <button
                 type="button"
                 onClick={() => setComponenteAlocando(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs"
+                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium text-xs"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
               >
                 Confirmar Alocação
               </button>

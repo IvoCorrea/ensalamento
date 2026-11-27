@@ -54,25 +54,25 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <div className="p-5 border-b border-slate-800 flex items-center justify-between lg:block">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center px-2 h-6 rounded-md bg-blue-600 text-white font-black text-[11px] shadow-sm">
+              <span className="inline-flex items-center justify-center px-2 h-6 rounded-md bg-blue-600 text-white font-semibold text-[11px] shadow-sm">
                 SOMA
               </span>
-              <span className="text-xs font-bold uppercase tracking-widest text-blue-400">
+              <span className="text-xs font-medium uppercase tracking-widest text-blue-400">
                 Gestão Acadêmica
               </span>
             </div>
-            <h1 className="text-sm font-extrabold tracking-tight text-white mt-2 leading-snug">
+            <h1 className="text-sm font-medium tracking-tight text-white mt-2 leading-snug">
               Matrizes & Alocação de Salas
             </h1>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Período Ativo: <strong className="text-slate-200">2026.1</strong>
+              Período Ativo: <span className="font-medium text-slate-200">2026.1</span>
             </p>
           </div>
         </div>
 
         {/* Navegação Principal */}
         <nav className="p-3 space-y-1 flex-1 overflow-x-auto lg:overflow-visible flex lg:flex-col gap-1.5 lg:gap-1">
-          <div className="hidden lg:block px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="hidden lg:block px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
             Módulos
           </div>
           {NAV_ITEMS.map((item) => {
@@ -92,7 +92,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
               >
                 <Link
                   href={item.href}
-                  className="flex-1 px-3.5 py-2.5 text-xs font-bold tracking-tight"
+                  className={`flex-1 px-3.5 py-2.5 text-xs tracking-tight ${
+                    isActive ? "font-medium" : "font-normal"
+                  }`}
                 >
                   {item.label}
                 </Link>
@@ -112,7 +114,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <div className="hidden lg:flex items-center justify-between p-3.5 m-3 rounded-xl bg-slate-800/70 border border-slate-700/70 text-[11px] text-slate-300">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span className="font-bold text-white">Alocação Inteligente</span>
+            <span className="font-normal text-slate-100">Alocação Inteligente</span>
           </div>
           <InfoButton
             title="Motor de Validação"

@@ -13,7 +13,7 @@ export default async function DashboardHomePage() {
     const st = data.validacaoAtual.statusValidacao;
     if (st === "VALIDA_COMPLETA") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
           <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
           Válida e Completa
         </span>
@@ -21,14 +21,14 @@ export default async function DashboardHomePage() {
     }
     if (st === "VALIDA_PARCIAL") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-300">
           <span className="w-2 h-2 rounded-full bg-amber-500"></span>
           Válida Parcialmente ({data.resumo.componentesPendentes} pendentes)
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-300">
         <span className="w-2 h-2 rounded-full bg-red-500"></span>
         Com Conflitos ({data.resumo.totalConflitos})
       </span>
@@ -50,13 +50,13 @@ export default async function DashboardHomePage() {
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wide">
+            <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium uppercase tracking-wide">
               Período Letivo {data.periodoLetivo?.codigo ?? "2026.1"}
             </span>
             {statusValidacaoBadge()}
           </div>
           <div className="flex items-center gap-2.5 mt-2">
-            <h1 className="text-2xl font-black tracking-tight text-slate-900">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
               Painel Inicial
             </h1>
             <InfoButton
@@ -69,13 +69,13 @@ export default async function DashboardHomePage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/turmas"
-            className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors shadow-2xs"
+            className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs transition-colors shadow-2xs"
           >
             + Nova Turma / Oferta
           </Link>
           <Link
             href="/grade"
-            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors shadow-xs"
+            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors shadow-xs"
           >
             Abrir Grade Semanal →
           </Link>
@@ -88,10 +88,10 @@ export default async function DashboardHomePage() {
           href="/cursos"
           className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all group"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-blue-600">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 group-hover:text-blue-600">
             Cursos & Matrizes
           </span>
-          <div className="text-2xl font-black text-slate-900 mt-1">
+          <div className="text-2xl font-semibold text-slate-900 mt-1">
             {data.resumo.totalCursos}
           </div>
           <p className="text-xs text-slate-500 mt-1">
@@ -103,10 +103,10 @@ export default async function DashboardHomePage() {
           href="/turmas"
           className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all group"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-blue-600">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 group-hover:text-blue-600">
             Turmas Ativas
           </span>
-          <div className="text-2xl font-black text-slate-900 mt-1">
+          <div className="text-2xl font-semibold text-slate-900 mt-1">
             {data.resumo.totalTurmas}
           </div>
           <p className="text-xs text-slate-500 mt-1">
@@ -118,10 +118,10 @@ export default async function DashboardHomePage() {
           href="/salas"
           className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all group"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-blue-600">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 group-hover:text-blue-600">
             Salas Físicas
           </span>
-          <div className="text-2xl font-black text-slate-900 mt-1">
+          <div className="text-2xl font-semibold text-slate-900 mt-1">
             {data.resumo.salasAtivas}{" "}
             <span className="text-sm font-normal text-slate-400">
               / {data.resumo.totalSalas}
@@ -138,10 +138,10 @@ export default async function DashboardHomePage() {
           href="/grade"
           className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all group"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-blue-600">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 group-hover:text-blue-600">
             Componentes Alocados
           </span>
-          <div className="text-2xl font-black text-emerald-700 mt-1">
+          <div className="text-2xl font-semibold text-emerald-700 mt-1">
             {data.resumo.componentesAlocados}{" "}
             <span className="text-sm font-normal text-slate-400">
               / {data.resumo.totalComponentes}
@@ -159,11 +159,11 @@ export default async function DashboardHomePage() {
           href="/validacao"
           className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all group"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-blue-600">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 group-hover:text-blue-600">
             Atividades Pendentes
           </span>
           <div
-            className={`text-2xl font-black mt-1 ${
+            className={`text-2xl font-semibold mt-1 ${
               data.resumo.componentesPendentes > 0
                 ? "text-amber-600"
                 : "text-slate-900"
@@ -182,11 +182,11 @@ export default async function DashboardHomePage() {
           href="/validacao"
           className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all group"
         >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-blue-600">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 group-hover:text-blue-600">
             Conflitos de Horário
           </span>
           <div
-            className={`text-2xl font-black mt-1 ${
+            className={`text-2xl font-semibold mt-1 ${
               data.resumo.totalConflitos > 0
                 ? "text-red-600"
                 : "text-emerald-700"
@@ -206,7 +206,7 @@ export default async function DashboardHomePage() {
       <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-extrabold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900">
               Turmas do Período Letivo ({data.turmas.length})
             </h2>
             <InfoButton
@@ -217,7 +217,7 @@ export default async function DashboardHomePage() {
           <div className="flex items-center gap-2">
             <Link
               href="/turmas"
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors"
             >
               Gerenciar Todas as Turmas & Ofertas
             </Link>
@@ -227,7 +227,7 @@ export default async function DashboardHomePage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Turma</th>
                 <th className="py-3 px-4">Curso / Período</th>
                 <th className="py-3 px-4">Turno</th>
@@ -250,13 +250,13 @@ export default async function DashboardHomePage() {
                     key={t.id}
                     className="hover:bg-slate-50/80 transition-colors"
                   >
-                    <td className="py-3.5 px-4 font-extrabold text-slate-900">
-                      <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-black">
+                    <td className="py-3.5 px-4 text-slate-900">
+                      <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-medium">
                         {t.codigo}
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-bold text-slate-800">
+                      <div className="font-normal text-slate-800">
                         {t.cursoNome} ({t.cursoCodigo})
                       </div>
                       <div className="text-[11px] text-slate-500">
@@ -267,7 +267,7 @@ export default async function DashboardHomePage() {
                     </td>
                     <td className="py-3.5 px-4">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded font-bold text-[10px] uppercase ${
+                        className={`inline-block px-2 py-0.5 rounded font-medium text-[10px] uppercase ${
                           t.turno === "MANHA"
                             ? "bg-amber-100 text-amber-800 border border-amber-300"
                             : "bg-indigo-100 text-indigo-800 border border-indigo-300"
@@ -278,11 +278,11 @@ export default async function DashboardHomePage() {
                           : "Noite (18:30-21:50)"}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-semibold text-slate-700">
+                    <td className="py-3.5 px-4 font-normal text-slate-700">
                       {t.qtdAlunos} alunos
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-bold text-slate-800">
+                      <span className="font-medium text-slate-800">
                         {t.totalOfertas}
                       </span>{" "}
                       <span className="text-slate-500">
@@ -303,7 +303,7 @@ export default async function DashboardHomePage() {
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <span className="text-[11px] font-bold text-slate-700">
+                        <span className="text-[11px] font-normal text-slate-700">
                           {t.componentesAlocados}/{t.totalComponentes} ({pct}%)
                         </span>
                       </div>
@@ -312,13 +312,13 @@ export default async function DashboardHomePage() {
                       <div className="inline-flex items-center gap-2">
                         <Link
                           href={`/turmas?turma=${t.id}`}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-[11px] transition-colors"
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium text-[11px] transition-colors"
                         >
                           Ofertas
                         </Link>
                         <Link
                           href={`/grade?turma=${t.codigo}`}
-                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition-colors shadow-2xs"
+                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-[11px] transition-colors shadow-2xs"
                         >
                           Ver Grade →
                         </Link>
@@ -337,14 +337,14 @@ export default async function DashboardHomePage() {
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900">
                 Cursos e Matrizes Curriculares
               </h3>
               <InfoButton text="Estrutura acadêmica com disciplinas compartilhadas entre diferentes cursos e matrizes." />
             </div>
             <Link
               href="/cursos"
-              className="text-xs font-bold text-blue-600 hover:underline"
+              className="text-xs font-medium text-blue-600 hover:underline"
             >
               Abrir Cursos →
             </Link>
@@ -357,15 +357,15 @@ export default async function DashboardHomePage() {
                 className="py-3 flex items-center justify-between text-xs"
               >
                 <div>
-                  <span className="font-black text-slate-900 mr-2">
+                  <span className="font-medium text-blue-700 mr-2">
                     [{c.codigo}]
                   </span>
-                  <span className="font-bold text-slate-800">{c.nome}</span>
+                  <span className="font-normal text-slate-800">{c.nome}</span>
                 </div>
                 <div className="flex items-center gap-3 text-slate-500">
                   <span>{c.matrizes.length} matriz(es)</span>
                   <span>•</span>
-                  <span className="font-semibold text-slate-700">
+                  <span className="font-normal text-slate-700">
                     {c.turmas.length} turma(s)
                   </span>
                 </div>
@@ -377,14 +377,14 @@ export default async function DashboardHomePage() {
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900">
                 Propostas de Grade Horária
               </h3>
               <InfoButton text="Histórico de versões de grade geradas automaticamente ou ajustadas manualmente no semestre." />
             </div>
             <Link
               href="/validacao"
-              className="text-xs font-bold text-blue-600 hover:underline"
+              className="text-xs font-medium text-blue-600 hover:underline"
             >
               Auditar e Validar →
             </Link>
@@ -397,14 +397,14 @@ export default async function DashboardHomePage() {
                 className="py-3 flex items-center justify-between text-xs"
               >
                 <div>
-                  <div className="font-bold text-slate-800">{p.nome}</div>
+                  <div className="font-normal text-slate-800">{p.nome}</div>
                   <div className="text-[11px] text-slate-400">
                     {p._count.alocacoes} alocações registradas
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase ${
                       p.status === "CONFIRMADA"
                         ? "bg-emerald-100 text-emerald-800"
                         : p.status === "EM_ANALISE"
@@ -416,7 +416,7 @@ export default async function DashboardHomePage() {
                   </span>
                   <Link
                     href={`/grade?proposta=${p.id}`}
-                    className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]"
+                    className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-[11px]"
                   >
                     Abrir
                   </Link>

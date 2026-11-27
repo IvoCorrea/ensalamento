@@ -228,7 +228,7 @@ export default function CursosMatrizesClient({
     <div className="space-y-6">
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border text-xs font-bold flex items-center justify-between ${
+          className={`p-3.5 rounded-xl border text-xs font-normal flex items-center justify-between ${
             feedback.tipo === "ok"
               ? "bg-emerald-50 border-emerald-300 text-emerald-800"
               : "bg-red-50 border-red-300 text-red-800"
@@ -237,7 +237,7 @@ export default function CursosMatrizesClient({
           <span>{feedback.msg}</span>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-black px-2"
+            className="text-slate-500 hover:text-slate-800 font-medium px-2"
           >
             ✕
           </button>
@@ -249,20 +249,20 @@ export default function CursosMatrizesClient({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setAbaAtiva("MATRIZ")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs transition-all ${
               abaAtiva === "MATRIZ"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                ? "bg-blue-600 text-white font-medium shadow-xs"
+                : "bg-slate-100 text-slate-700 font-normal hover:bg-slate-200"
             }`}
           >
             1. Cursos, Matrizes e Períodos
           </button>
           <button
             onClick={() => setAbaAtiva("CATALOGO")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs transition-all ${
               abaAtiva === "CATALOGO"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                ? "bg-blue-600 text-white font-medium shadow-xs"
+                : "bg-slate-100 text-slate-700 font-normal hover:bg-slate-200"
             }`}
           >
             2. Catálogo Geral de Disciplinas ({disciplinas.length})
@@ -277,7 +277,7 @@ export default function CursosMatrizesClient({
           <div className="lg:col-span-4 space-y-5">
             {/* Lista de Cursos */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-              <h2 className="text-sm font-extrabold text-slate-900">
+              <h2 className="text-sm font-medium text-slate-900">
                 Cursos Cadastrados ({cursos.length})
               </h2>
               <div className="space-y-2">
@@ -295,10 +295,10 @@ export default function CursosMatrizesClient({
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-slate-900 text-white font-black text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
                             {c.codigo}
                           </span>
-                          <span className="font-extrabold text-xs text-slate-900">
+                          <span className="font-normal text-xs text-slate-900">
                             {c.nome}
                           </span>
                         </div>
@@ -313,7 +313,7 @@ export default function CursosMatrizesClient({
                             e.stopPropagation();
                             handleExcluirCurso(c.id, c.nome);
                           }}
-                          className="text-[11px] text-red-600 hover:underline font-bold"
+                          className="text-[11px] text-red-600 hover:underline font-normal"
                         >
                           Excluir
                         </button>
@@ -329,12 +329,12 @@ export default function CursosMatrizesClient({
               onSubmit={handleCriarCurso}
               className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3"
             >
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              <h3 className="text-xs font-medium uppercase tracking-wider text-slate-700">
                 + Cadastrar Novo Curso
               </h3>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-normal text-slate-600 mb-1">
                     Sigla
                   </label>
                   <input
@@ -343,11 +343,11 @@ export default function CursosMatrizesClient({
                     placeholder="Ex: SI"
                     value={novoCursoCodigo}
                     onChange={(e) => setNovoCursoCodigo(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-normal text-slate-600 mb-1">
                     Nome do Curso
                   </label>
                   <input
@@ -356,14 +356,14 @@ export default function CursosMatrizesClient({
                     placeholder="Ex: Sistemas de Informação"
                     value={novoCursoNome}
                     onChange={(e) => setNovoCursoNome(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
+                className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors"
               >
                 {isPending ? "Salvando..." : "Criar Curso"}
               </button>
@@ -375,11 +375,11 @@ export default function CursosMatrizesClient({
                 onSubmit={handleCriarMatriz}
                 className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3"
               >
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                <h3 className="text-xs font-medium uppercase tracking-wider text-slate-700">
                   + Nova Matriz em {cursoAtual.codigo}
                 </h3>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-normal text-slate-600 mb-1">
                     Nome da Matriz
                   </label>
                   <input
@@ -387,12 +387,12 @@ export default function CursosMatrizesClient({
                     placeholder={`Matriz ${cursoAtual.nome}`}
                     value={novaMatrizNome}
                     onChange={(e) => setNovaMatrizNome(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
                       Versão
                     </label>
                     <input
@@ -401,11 +401,11 @@ export default function CursosMatrizesClient({
                       placeholder="Ex: 2026.2"
                       value={novaMatrizVersao}
                       onChange={(e) => setNovaMatrizVersao(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold"
+                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
                       Qtd. Períodos
                     </label>
                     <input
@@ -416,14 +416,14 @@ export default function CursosMatrizesClient({
                       onChange={(e) =>
                         setNovaMatrizPeriodos(Number(e.target.value))
                       }
-                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold"
+                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors"
+                  className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors"
                 >
                   Gerar Matriz e Períodos
                 </button>
@@ -438,10 +438,10 @@ export default function CursosMatrizesClient({
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-black text-xs">
+                      <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium text-xs border border-blue-200">
                         {cursoAtual.codigo}
                       </span>
-                      <h2 className="text-lg font-black text-slate-900">
+                      <h2 className="text-lg font-medium text-slate-900">
                         {matrizAtual.nome} • Versão {matrizAtual.versao}
                       </h2>
                       <InfoButton
@@ -457,14 +457,14 @@ export default function CursosMatrizesClient({
                   className="bg-blue-50/70 rounded-2xl border border-blue-200 p-4 flex flex-col sm:flex-row items-end gap-3"
                 >
                   <div className="w-full sm:w-48">
-                    <label className="block text-[11px] font-bold text-blue-900 mb-1">
+                    <label className="block text-[11px] font-normal text-blue-900 mb-1">
                       Período da Matriz
                     </label>
                     <select
                       required
                       value={periodoAlvoId}
                       onChange={(e) => setPeriodoAlvoId(e.target.value)}
-                      className="w-full rounded-lg border border-blue-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-800"
+                      className="w-full rounded-lg border border-blue-300 bg-white px-2.5 py-2 text-xs font-normal text-slate-800"
                     >
                       <option value="">Selecione o período...</option>
                       {matrizAtual.periodos.map((p) => (
@@ -476,14 +476,14 @@ export default function CursosMatrizesClient({
                   </div>
 
                   <div className="flex-1 w-full">
-                    <label className="block text-[11px] font-bold text-blue-900 mb-1">
+                    <label className="block text-[11px] font-normal text-blue-900 mb-1">
                       Disciplina do Catálogo Institucional
                     </label>
                     <select
                       required
                       value={disciplinaAlvoId}
                       onChange={(e) => setDisciplinaAlvoId(e.target.value)}
-                      className="w-full rounded-lg border border-blue-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-800"
+                      className="w-full rounded-lg border border-blue-300 bg-white px-2.5 py-2 text-xs font-normal text-slate-800"
                     >
                       <option value="">Selecione uma disciplina...</option>
                       {disciplinas.map((d) => (
@@ -497,7 +497,7 @@ export default function CursosMatrizesClient({
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shrink-0"
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shrink-0"
                   >
                     + Vincular ao Período
                   </button>
@@ -512,10 +512,10 @@ export default function CursosMatrizesClient({
                     >
                       <div>
                         <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
-                          <span className="font-extrabold text-xs text-slate-900">
+                          <span className="font-medium text-xs text-slate-800">
                             {p.numero}º Período • {p.nome}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-normal text-[10px]">
                             {p.disciplinas.length} disciplina(s)
                           </span>
                         </div>
@@ -532,10 +532,10 @@ export default function CursosMatrizesClient({
                                 className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200/80 text-xs"
                               >
                                 <div>
-                                  <span className="font-black text-blue-700 mr-1.5">
+                                  <span className="font-medium text-blue-700 mr-1.5">
                                     [{dm.disciplina.codigo}]
                                   </span>
-                                  <span className="font-semibold text-slate-800">
+                                  <span className="font-normal text-slate-800">
                                     {dm.disciplina.nome}
                                   </span>
                                   <span className="text-[10px] text-slate-500 ml-1.5">
@@ -545,7 +545,7 @@ export default function CursosMatrizesClient({
                                 <button
                                   type="button"
                                   onClick={() => handleDesvincular(dm.id)}
-                                  className="text-[10px] text-red-600 hover:underline font-bold shrink-0"
+                                  className="text-[10px] text-red-600 hover:underline font-normal shrink-0"
                                 >
                                   Remover
                                 </button>
@@ -573,13 +573,13 @@ export default function CursosMatrizesClient({
             className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3"
           >
             <div className="flex items-center gap-1.5">
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-sm font-medium text-slate-900">
                 + Nova Disciplina no Catálogo
               </h3>
               <InfoButton text="Disciplinas cadastradas aqui ficam disponíveis para vínculo nas matrizes de qualquer curso." />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+              <label className="block text-[11px] font-normal text-slate-600 mb-1">
                 Código Único
               </label>
               <input
@@ -588,11 +588,11 @@ export default function CursosMatrizesClient({
                 placeholder="Ex: COMP-IA01"
                 value={discCodigo}
                 onChange={(e) => setDiscCodigo(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-normal"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+              <label className="block text-[11px] font-normal text-slate-600 mb-1">
                 Nome da Disciplina
               </label>
               <input
@@ -601,11 +601,11 @@ export default function CursosMatrizesClient({
                 placeholder="Ex: Aprendizado de Máquina"
                 value={discNome}
                 onChange={(e) => setDiscNome(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-normal"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+              <label className="block text-[11px] font-normal text-slate-600 mb-1">
                 Carga Horária Semestral (horas)
               </label>
               <input
@@ -615,13 +615,13 @@ export default function CursosMatrizesClient({
                 max={200}
                 value={discCH}
                 onChange={(e) => setDiscCH(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-normal"
               />
             </div>
             <button
               type="submit"
               disabled={isPending}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors"
+              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors"
             >
               Cadastrar Disciplina no Catálogo
             </button>
@@ -629,14 +629,14 @@ export default function CursosMatrizesClient({
 
           <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div className="p-4 border-b border-slate-200">
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-sm font-medium text-slate-900">
                 Catálogo Institucional de Disciplinas ({disciplinas.length})
               </h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium uppercase text-slate-500">
                     <th className="py-3 px-4">Código</th>
                     <th className="py-3 px-4">Disciplina</th>
                     <th className="py-3 px-4">CH Total</th>
@@ -646,13 +646,13 @@ export default function CursosMatrizesClient({
                 <tbody className="divide-y divide-slate-200">
                   {disciplinas.map((d) => (
                     <tr key={d.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-black text-blue-700">
+                      <td className="py-3 px-4 font-medium text-blue-700">
                         {d.codigo}
                       </td>
-                      <td className="py-3 px-4 font-bold text-slate-900">
+                      <td className="py-3 px-4 font-normal text-slate-900">
                         {d.nome}
                       </td>
-                      <td className="py-3 px-4 text-slate-600 font-semibold">
+                      <td className="py-3 px-4 text-slate-600 font-normal">
                         {d.cargaHorariaTotal}h
                       </td>
                       <td className="py-3 px-4">
@@ -665,7 +665,7 @@ export default function CursosMatrizesClient({
                             d.matrizes.map((m) => (
                               <span
                                 key={m.id}
-                                className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold text-[10px]"
+                                className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-normal text-[10px]"
                               >
                                 {m.periodoCurricular.matriz.curso.codigo} •{" "}
                                 {m.periodoCurricular.numero}º Per.

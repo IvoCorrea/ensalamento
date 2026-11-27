@@ -301,7 +301,7 @@ export default function TurmasOfertasClient({
     <div className="space-y-6">
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border text-xs font-bold flex items-center justify-between ${
+          className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between ${
             feedback.tipo === "ok"
               ? "bg-emerald-50 border-emerald-300 text-emerald-800"
               : "bg-red-50 border-red-300 text-red-800"
@@ -310,7 +310,7 @@ export default function TurmasOfertasClient({
           <span>{feedback.msg}</span>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-black px-2"
+            className="text-slate-500 hover:text-slate-800 font-medium px-2"
           >
             ✕
           </button>
@@ -326,17 +326,17 @@ export default function TurmasOfertasClient({
             className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold text-slate-900">
+              <h2 className="text-sm font-medium text-slate-900">
                 + Cadastrar Nova Turma
               </h2>
-              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px]">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium text-[10px]">
                 2026.1
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Código da Turma
                 </label>
                 <input
@@ -345,12 +345,12 @@ export default function TurmasOfertasClient({
                   placeholder="Ex: CC-8NA"
                   value={novoCodigoTurma}
                   onChange={(e) => setNovoCodigoTurma(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold uppercase"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal uppercase"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Qtd. Estimada Alunos
                 </label>
                 <input
@@ -360,13 +360,13 @@ export default function TurmasOfertasClient({
                   max={200}
                   value={novaQtdAlunos}
                   onChange={(e) => setNovaQtdAlunos(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+              <label className="block text-[11px] font-normal text-slate-600 mb-1">
                 Curso
               </label>
               <select
@@ -376,7 +376,7 @@ export default function TurmasOfertasClient({
                   setNovoCursoId(e.target.value);
                   setNovoPeriodoCurricularId("");
                 }}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-slate-800"
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
               >
                 {cursos.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -388,13 +388,13 @@ export default function TurmasOfertasClient({
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Período da Matriz
                 </label>
                 <select
                   value={novoPeriodoCurricularId}
                   onChange={(e) => setNovoPeriodoCurricularId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-800"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
                 >
                   <option value="">Sem vínculo fixo</option>
                   {periodosDoCursoForm.map((p) => (
@@ -406,7 +406,7 @@ export default function TurmasOfertasClient({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-normal text-slate-600 mb-1">
                   Turno
                 </label>
                 <select
@@ -414,7 +414,7 @@ export default function TurmasOfertasClient({
                   onChange={(e) =>
                     setNovoTurno(e.target.value as "MANHA" | "NOITE")
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-slate-800"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
                 >
                   <option value="MANHA">Manhã (07:30-10:50)</option>
                   <option value="NOITE">Noite (18:30-21:50)</option>
@@ -425,7 +425,7 @@ export default function TurmasOfertasClient({
             <button
               type="submit"
               disabled={isPending}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors shadow-2xs"
+              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors shadow-2xs"
             >
               {isPending ? "Cadastrando..." : "Criar Turma no Semestre"}
             </button>
@@ -434,7 +434,7 @@ export default function TurmasOfertasClient({
           {/* Lista de Turmas Cadastradas */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-sm font-medium text-slate-900">
                 Turmas Cadastradas ({turmasFiltradas.length})
               </h3>
               <div className="flex items-center gap-1">
@@ -443,7 +443,7 @@ export default function TurmasOfertasClient({
                     key={f}
                     type="button"
                     onClick={() => setFiltroTurno(f)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    className={`px-2 py-0.5 rounded text-[10px] font-medium ${
                       filtroTurno === f
                         ? "bg-slate-900 text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -470,11 +470,11 @@ export default function TurmasOfertasClient({
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-slate-900 text-white font-black text-xs">
+                        <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-xs">
                           {t.codigo}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-[10px] font-medium ${
                             t.turno === "MANHA"
                               ? "bg-amber-100 text-amber-800"
                               : "bg-indigo-100 text-indigo-800"
@@ -483,12 +483,12 @@ export default function TurmasOfertasClient({
                           {t.turno}
                         </span>
                       </div>
-                      <span className="text-xs font-bold text-slate-700">
+                      <span className="text-xs font-medium text-slate-700">
                         {t.qtdAlunos} alunos
                       </span>
                     </div>
 
-                    <div className="mt-1.5 text-xs font-semibold text-slate-800">
+                    <div className="mt-1.5 text-xs font-normal text-slate-800">
                       {t.curso.nome}
                     </div>
                     <div className="flex items-center justify-between mt-1 text-[11px] text-slate-500">
@@ -497,7 +497,7 @@ export default function TurmasOfertasClient({
                           ? `${t.periodoCurricular.numero}º Período`
                           : "Período livre"}
                       </span>
-                      <span className="font-bold text-blue-700">
+                      <span className="font-medium text-blue-700">
                         {t.ofertas.length} disciplina(s) ofertada(s)
                       </span>
                     </div>
@@ -517,10 +517,10 @@ export default function TurmasOfertasClient({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-black text-sm">
+                      <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-medium text-sm">
                         {turmaAtual.codigo}
                       </span>
-                      <h2 className="text-lg font-black text-slate-900">
+                      <h2 className="text-lg font-medium text-slate-900">
                         {turmaAtual.curso.nome}
                       </h2>
                     </div>
@@ -534,7 +534,7 @@ export default function TurmasOfertasClient({
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/grade?turma=${turmaAtual.codigo}`}
-                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-2xs"
+                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-2xs"
                     >
                       Abrir Grade Semanal de {turmaAtual.codigo} →
                     </Link>
@@ -543,7 +543,7 @@ export default function TurmasOfertasClient({
                       onClick={() =>
                         handleExcluirTurma(turmaAtual.id, turmaAtual.codigo)
                       }
-                      className="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs"
+                      className="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-medium text-xs"
                     >
                       Excluir Turma
                     </button>
@@ -554,7 +554,7 @@ export default function TurmasOfertasClient({
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div className="flex flex-wrap items-end gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-normal text-slate-600 mb-1">
                         Qtd. Estimada de Alunos
                       </label>
                       <input
@@ -565,12 +565,12 @@ export default function TurmasOfertasClient({
                         onChange={(e) =>
                           setEditQtdAlunos(Number(e.target.value))
                         }
-                        className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold"
+                        className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-normal text-slate-600 mb-1">
                         Turno da Turma
                       </label>
                       <select
@@ -578,7 +578,7 @@ export default function TurmasOfertasClient({
                         onChange={(e) =>
                           setEditTurno(e.target.value as "MANHA" | "NOITE")
                         }
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold"
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
                       >
                         <option value="MANHA">Manhã (07:30-10:50)</option>
                         <option value="NOITE">Noite (18:30-21:50)</option>
@@ -589,7 +589,7 @@ export default function TurmasOfertasClient({
                       type="button"
                       disabled={isPending}
                       onClick={handleSalvarDadosTurma}
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs"
+                      className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs"
                     >
                       Salvar Parâmetros
                     </button>
@@ -600,7 +600,7 @@ export default function TurmasOfertasClient({
                       type="button"
                       disabled={isPending}
                       onClick={handleImportarDaMatriz}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs shadow-2xs"
                     >
                       ⚡ Importar Disciplinas Previstas na Matriz
                     </button>
@@ -614,7 +614,7 @@ export default function TurmasOfertasClient({
                 className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4"
               >
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-extrabold text-slate-900">
+                  <h3 className="text-sm font-medium text-slate-900">
                     + Adicionar Oferta de Disciplina na Turma {turmaAtual.codigo}
                   </h3>
                   <InfoButton text="Defina a modalidade da oferta no semestre: Presencial (ocupa sala física Seg–Sex), Híbrida (gera componente presencial + componente remoto no Sábado) ou DOL/EAD/Ubíqua (alocada sem sala física)." />
@@ -622,14 +622,14 @@ export default function TurmasOfertasClient({
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                   <div className="md:col-span-5">
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
                       Disciplina do Catálogo
                     </label>
                     <select
                       required
                       value={ofertaDiscId}
                       onChange={(e) => setOfertaDiscId(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-slate-800"
+                      className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
                     >
                       <option value="">Selecione a disciplina...</option>
                       {disciplinas.map((d) => (
@@ -641,7 +641,7 @@ export default function TurmasOfertasClient({
                   </div>
 
                   <div className="md:col-span-4">
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
                       Modalidade no Semestre
                     </label>
                     <select
@@ -651,7 +651,7 @@ export default function TurmasOfertasClient({
                           e.target.value as typeof ofertaModalidade
                         )
                       }
-                      className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-slate-800"
+                      className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
                     >
                       {MODALIDADES.map((m) => (
                         <option key={m.value} value={m.value}>
@@ -665,7 +665,7 @@ export default function TurmasOfertasClient({
                     ofertaModalidade === "NOTAVEL_MESTRE" ||
                     ofertaModalidade === "HIBRIDA") && (
                     <div className="md:col-span-1">
-                      <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[10px] font-normal text-slate-600 mb-1">
                         Blocos Pres.
                       </label>
                       <input
@@ -676,7 +676,7 @@ export default function TurmasOfertasClient({
                         onChange={(e) =>
                           setBlocosPresenciais(Number(e.target.value))
                         }
-                        className="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold text-center"
+                        className="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-normal text-center"
                       />
                     </div>
                   )}
@@ -686,7 +686,7 @@ export default function TurmasOfertasClient({
                     ofertaModalidade === "EAD" ||
                     ofertaModalidade === "UBIQUA") && (
                     <div className="md:col-span-1">
-                      <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[10px] font-normal text-slate-600 mb-1">
                         Blocos Rem.
                       </label>
                       <input
@@ -697,7 +697,7 @@ export default function TurmasOfertasClient({
                         onChange={(e) =>
                           setBlocosRemotos(Number(e.target.value))
                         }
-                        className="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold text-center"
+                        className="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-normal text-center"
                       />
                     </div>
                   )}
@@ -706,7 +706,7 @@ export default function TurmasOfertasClient({
                     <button
                       type="submit"
                       disabled={isPending}
-                      className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"
+                      className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
                     >
                       + Ofertar
                     </button>
@@ -718,7 +718,7 @@ export default function TurmasOfertasClient({
               <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div className="p-4 border-b border-slate-200 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm font-extrabold text-slate-900">
+                    <h3 className="text-sm font-medium text-slate-900">
                       Disciplinas Ofertadas em {turmaAtual.codigo} (
                       {turmaAtual.ofertas.length})
                     </h3>
@@ -729,14 +729,14 @@ export default function TurmasOfertasClient({
                 {turmaAtual.ofertas.length === 0 ? (
                   <div className="p-8 text-center text-xs text-slate-500">
                     Nenhuma disciplina ofertada nesta turma ainda. Clique em{" "}
-                    <strong>&ldquo;Importar Disciplinas Previstas na Matriz&rdquo;</strong>{" "}
+                    <span className="font-medium">&ldquo;Importar Disciplinas Previstas na Matriz&rdquo;</span>{" "}
                     acima ou adicione manualmente.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium uppercase text-slate-500">
                           <th className="py-3 px-4">Disciplina</th>
                           <th className="py-3 px-4">Modalidade</th>
                           <th className="py-3 px-4">Componentes de Aula</th>
@@ -748,8 +748,8 @@ export default function TurmasOfertasClient({
                         {turmaAtual.ofertas.map((of) => (
                           <tr key={of.id} className="hover:bg-slate-50/70">
                             <td className="py-3.5 px-4">
-                              <div className="font-extrabold text-slate-900">
-                                <span className="text-blue-700 mr-1.5">
+                              <div className="font-normal text-slate-900">
+                                <span className="font-medium text-blue-700 mr-1.5">
                                   [{of.disciplina.codigo}]
                                 </span>
                                 {of.disciplina.nome}
@@ -760,7 +760,7 @@ export default function TurmasOfertasClient({
                             </td>
                             <td className="py-3.5 px-4">
                               <span
-                                className={`inline-block px-2 py-0.5 rounded font-bold text-[10px] uppercase ${
+                                className={`inline-block px-2 py-0.5 rounded font-medium text-[10px] uppercase ${
                                   of.modalidade === "PRESENCIAL"
                                     ? "bg-blue-100 text-blue-800 border border-blue-200"
                                     : of.modalidade === "HIBRIDA"
@@ -778,7 +778,7 @@ export default function TurmasOfertasClient({
                                   className="flex items-center gap-1.5 text-[11px]"
                                 >
                                   <span
-                                    className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
+                                    className={`px-1.5 py-0.5 rounded font-medium text-[10px] ${
                                       comp.requerSalaFisica
                                         ? "bg-slate-800 text-white"
                                         : "bg-teal-50 text-teal-800 border border-teal-200"
@@ -786,7 +786,7 @@ export default function TurmasOfertasClient({
                                   >
                                     {comp.tipo}
                                   </span>
-                                  <span className="font-semibold text-slate-700">
+                                  <span className="font-normal text-slate-700">
                                     {comp.blocosSemanais} blocos (
                                     {comp.blocosSemanais * 50} min)
                                   </span>
@@ -805,7 +805,7 @@ export default function TurmasOfertasClient({
                                 return aloc ? (
                                   <div
                                     key={comp.id}
-                                    className="text-[11px] font-bold text-emerald-700"
+                                    className="text-[11px] font-medium text-emerald-700"
                                   >
                                     ✓ {aloc.diaSemana} ({aloc.horaInicio}-
                                     {aloc.horaFim}){" "}
@@ -816,7 +816,7 @@ export default function TurmasOfertasClient({
                                 ) : (
                                   <div
                                     key={comp.id}
-                                    className="text-[11px] font-bold text-amber-600"
+                                    className="text-[11px] font-medium text-amber-600"
                                   >
                                     ⏳ Pendente de alocação
                                   </div>
@@ -827,7 +827,7 @@ export default function TurmasOfertasClient({
                               <button
                                 type="button"
                                 onClick={() => handleExcluirOferta(of.id)}
-                                className="text-red-600 hover:underline font-bold text-[11px]"
+                                className="text-red-600 hover:underline font-medium text-[11px]"
                               >
                                 Remover
                               </button>

@@ -52,7 +52,7 @@ export default function InfoButton({
           setOpen((prev) => !prev);
         }}
         aria-label="Informações"
-        className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-black transition-all cursor-pointer select-none ${
+        className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-medium transition-all cursor-pointer select-none ${
           variant === "dark"
             ? "bg-slate-800 text-blue-300 border border-slate-700 hover:bg-slate-700 hover:text-white"
             : "bg-slate-100 text-slate-600 border border-slate-300 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300"
@@ -67,7 +67,7 @@ export default function InfoButton({
           className={`block absolute z-50 top-full mt-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-normal leading-relaxed shadow-xl border border-slate-700 ${alignClass}`}
         >
           {title && (
-            <span className="block font-extrabold text-white mb-1 text-[11px] uppercase tracking-wider">
+            <span className="block font-medium text-white mb-1 text-[11px] uppercase tracking-wider">
               {title}
             </span>
           )}

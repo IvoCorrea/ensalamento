@@ -18,10 +18,10 @@ export default function GlobalErrorPage({
   return (
     <main className="flex-1 p-6 lg:p-10 max-w-3xl mx-auto w-full flex items-center justify-center">
       <div className="bg-white rounded-2xl border border-red-200 shadow-sm p-6 lg:p-8 space-y-4 w-full">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-extrabold uppercase">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-medium uppercase">
           Erro na Aplicação
         </div>
-        <h1 className="text-xl font-black text-slate-900">
+        <h1 className="text-xl font-semibold text-slate-900">
           Ocorreu um erro ao carregar esta página
         </h1>
 
@@ -30,7 +30,7 @@ export default function GlobalErrorPage({
         </p>
 
         <div className="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto space-y-1">
-          <div className="text-red-400 font-bold">
+          <div className="text-red-400 font-medium">
             Detalhe: {error.message || "Erro interno na renderização"}
           </div>
           {error.digest && (
@@ -42,7 +42,7 @@ export default function GlobalErrorPage({
           <button
             type="button"
             onClick={() => reset()}
-            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors cursor-pointer"
           >
             Tentar Novamente
           </button>
