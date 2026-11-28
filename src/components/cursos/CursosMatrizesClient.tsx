@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import InfoButton from "@/components/ui/InfoButton";
 import {
   criarCursoAction,
   excluirCursoAction,
@@ -77,6 +76,12 @@ export default function CursosMatrizesClient({
     msg: string;
   } | null>(null);
 
+  // Controles de formulários sob demanda
+  const [mostrarFormCurso, setMostrarFormCurso] = useState(false);
+  const [mostrarFormMatriz, setMostrarFormMatriz] = useState(false);
+  const [mostrarFormVinculo, setMostrarFormVinculo] = useState(false);
+  const [mostrarFormDisciplina, setMostrarFormDisciplina] = useState(false);
+
   // Forms Curso
   const [novoCursoCodigo, setNovoCursoCodigo] = useState("");
   const [novoCursoNome, setNovoCursoNome] = useState("");
@@ -112,10 +117,11 @@ export default function CursosMatrizesClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Curso ${novoCursoCodigo.toUpperCase()} cadastrado com sucesso!`,
+          msg: `Curso ${novoCursoCodigo.toUpperCase()} cadastrado.`,
         });
         setNovoCursoCodigo("");
         setNovoCursoNome("");
+        setMostrarFormCurso(false);
         if (res.cursoId) setCursoSelecionadoId(res.cursoId);
         router.refresh();
       }
@@ -138,9 +144,10 @@ export default function CursosMatrizesClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Matriz versão ${novaMatrizVersao} criada com ${novaMatrizPeriodos} períodos!`,
+          msg: `Matriz ${novaMatrizVersao} criada.`,
         });
         setNovaMatrizNome("");
+        setMostrarFormMatriz(false);
         router.refresh();
       }
     });
@@ -163,10 +170,11 @@ export default function CursosMatrizesClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Disciplina "${discNome}" adicionada ao catálogo institucional!`,
+          msg: `Disciplina "${discNome}" cadastrada.`,
         });
         setDiscCodigo("");
         setDiscNome("");
+        setMostrarFormDisciplina(false);
         router.refresh();
       }
     });
@@ -190,8 +198,9 @@ export default function CursosMatrizesClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: "Disciplina vinculada ao período curricular!",
+          msg: "Disciplina vinculada ao período.",
         });
+        setDisciplinaAlvoId("");
         router.refresh();
       }
     });
@@ -202,7 +211,7 @@ export default function CursosMatrizesClient({
     startTransition(async () => {
       const res = await desvincularDisciplinaMatrizAction(vinculoId);
       if (res.sucesso) {
-        setFeedback({ tipo: "ok", msg: "Vínculo removido da matriz." });
+        setFeedback({ tipo: "ok", msg: "Vínculo removido." });
         router.refresh();
       }
     });
@@ -225,460 +234,472 @@ export default function CursosMatrizesClient({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border text-xs font-normal flex items-center justify-between ${
+          className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center justify-between ${
             feedback.tipo === "ok"
-              ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-              : "bg-red-50 border-red-300 text-red-800"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-red-50 border-red-200 text-red-800"
           }`}
         >
           <span>{feedback.msg}</span>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-medium px-2"
+            className="text-slate-500 hover:text-slate-800 px-1.5 cursor-pointer"
           >
             ✕
           </button>
         </div>
       )}
 
-      {/* Alternador entre Estrutura de Cursos/Matrizes e Catálogo Compartilhado de Disciplinas */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setAbaAtiva("MATRIZ")}
-            className={`px-4 py-2 rounded-xl text-xs transition-all ${
-              abaAtiva === "MATRIZ"
-                ? "bg-blue-600 text-white font-medium shadow-xs"
-                : "bg-slate-100 text-slate-700 font-normal hover:bg-slate-200"
-            }`}
-          >
-            1. Cursos, Matrizes e Períodos
-          </button>
-          <button
-            onClick={() => setAbaAtiva("CATALOGO")}
-            className={`px-4 py-2 rounded-xl text-xs transition-all ${
-              abaAtiva === "CATALOGO"
-                ? "bg-blue-600 text-white font-medium shadow-xs"
-                : "bg-slate-100 text-slate-700 font-normal hover:bg-slate-200"
-            }`}
-          >
-            2. Catálogo Geral de Disciplinas ({disciplinas.length})
-          </button>
-          <InfoButton text="Disciplinas cadastradas no catálogo podem ser vinculadas a múltiplos cursos e períodos." />
-        </div>
-      </div>
+      {/* Abas enxutas */}
+      <nav className="flex items-center gap-1 border-b border-slate-200">
+        <button
+          type="button"
+          onClick={() => setAbaAtiva("MATRIZ")}
+          className={`px-4 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors cursor-pointer ${
+            abaAtiva === "MATRIZ"
+              ? "border-blue-600 text-blue-600"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          Matrizes por Curso
+        </button>
+        <button
+          type="button"
+          onClick={() => setAbaAtiva("CATALOGO")}
+          className={`px-4 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors cursor-pointer flex items-center gap-1.5 ${
+            abaAtiva === "CATALOGO"
+              ? "border-blue-600 text-blue-600"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <span>Catálogo de Disciplinas</span>
+          <span className="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px]">
+            {disciplinas.length}
+          </span>
+        </button>
+      </nav>
 
       {abaAtiva === "MATRIZ" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Coluna Esquerda (4 cols): Lista de Cursos + Cadastro de Curso + Cadastro de Matriz */}
-          <div className="lg:col-span-4 space-y-5">
-            {/* Lista de Cursos */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Coluna Esquerda: Lista enxuta de Cursos */}
+          <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+            <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium text-slate-900">
-                Cursos Cadastrados ({cursos.length})
+                Cursos ({cursos.length})
               </h2>
-              <div className="space-y-2">
-                {cursos.map((c) => {
-                  const ativo = c.id === cursoAtual?.id;
-                  return (
-                    <div
-                      key={c.id}
-                      onClick={() => setCursoSelecionadoId(c.id)}
-                      className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
-                        ativo
-                          ? "bg-blue-50/90 border-blue-400 ring-2 ring-blue-500/20"
-                          : "bg-white border-slate-200 hover:border-slate-300"
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
-                            {c.codigo}
-                          </span>
-                          <span className="font-normal text-xs text-slate-900">
-                            {c.nome}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-slate-500 mt-1">
-                          {c.matrizes.length} matriz(es) • {c._count.turmas} turma(s)
-                        </div>
-                      </div>
-                      {c._count.turmas === 0 && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleExcluirCurso(c.id, c.nome);
-                          }}
-                          className="text-[11px] text-red-600 hover:underline font-normal"
-                        >
-                          Excluir
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <button
+                type="button"
+                onClick={() => setMostrarFormCurso((v) => !v)}
+                className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium cursor-pointer"
+              >
+                {mostrarFormCurso ? "Fechar" : "+ Novo"}
+              </button>
             </div>
 
-            {/* Novo Curso */}
-            <form
-              onSubmit={handleCriarCurso}
-              className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3"
-            >
-              <h3 className="text-xs font-medium uppercase tracking-wider text-slate-700">
-                + Cadastrar Novo Curso
-              </h3>
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                    Sigla
-                  </label>
+            {mostrarFormCurso && (
+              <form
+                onSubmit={handleCriarCurso}
+                className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5"
+              >
+                <div className="grid grid-cols-3 gap-2">
                   <input
                     type="text"
                     required
-                    placeholder="Ex: SI"
+                    placeholder="Sigla (SI)"
                     value={novoCursoCodigo}
                     onChange={(e) => setNovoCursoCodigo(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                   />
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                    Nome do Curso
-                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="Ex: Sistemas de Informação"
+                    placeholder="Nome do curso"
                     value={novoCursoNome}
                     onChange={(e) => setNovoCursoNome(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
+                    className="col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                   />
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={isPending}
-                className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors"
-              >
-                {isPending ? "Salvando..." : "Criar Curso"}
-              </button>
-            </form>
-
-            {/* Nova Matriz Curricular para o Curso Selecionado */}
-            {cursoAtual && (
-              <form
-                onSubmit={handleCriarMatriz}
-                className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3"
-              >
-                <h3 className="text-xs font-medium uppercase tracking-wider text-slate-700">
-                  + Nova Matriz em {cursoAtual.codigo}
-                </h3>
-                <div>
-                  <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                    Nome da Matriz
-                  </label>
-                  <input
-                    type="text"
-                    placeholder={`Matriz ${cursoAtual.nome}`}
-                    value={novaMatrizNome}
-                    onChange={(e) => setNovaMatrizNome(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                      Versão
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Ex: 2026.2"
-                      value={novaMatrizVersao}
-                      onChange={(e) => setNovaMatrizVersao(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                      Qtd. Períodos
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={12}
-                      value={novaMatrizPeriodos}
-                      onChange={(e) =>
-                        setNovaMatrizPeriodos(Number(e.target.value))
-                      }
-                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
-                    />
-                  </div>
                 </div>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors"
+                  className="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
                 >
-                  Gerar Matriz e Períodos
+                  {isPending ? "Salvando..." : "Salvar Curso"}
                 </button>
               </form>
             )}
+
+            <div className="space-y-1.5">
+              {cursos.map((c) => {
+                const ativo = c.id === cursoAtual?.id;
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => setCursoSelecionadoId(c.id)}
+                    className={`px-3 py-2.5 rounded-lg border cursor-pointer transition-colors flex items-center justify-between ${
+                      ativo
+                        ? "bg-blue-50/80 border-blue-400"
+                        : "bg-white border-slate-200 hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
+                          {c.codigo}
+                        </span>
+                        <span className="text-xs text-slate-900 truncate">
+                          {c.nome}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        {c._count.turmas} turma(s)
+                      </div>
+                    </div>
+                    {c._count.turmas === 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleExcluirCurso(c.id, c.nome);
+                        }}
+                        className="text-[11px] text-red-600 hover:underline ml-2 shrink-0 cursor-pointer"
+                      >
+                        Excluir
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Coluna Direita (8 cols): Matriz Curricular e Vínculo de Disciplinas aos Períodos */}
-          <div className="lg:col-span-8 space-y-5">
-            {cursoAtual && matrizAtual ? (
+          {/* Coluna Direita: Matriz e Períodos */}
+          <div className="lg:col-span-8 space-y-4">
+            {cursoAtual ? (
               <>
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium text-xs border border-blue-200">
-                        {cursoAtual.codigo}
-                      </span>
-                      <h2 className="text-lg font-medium text-slate-900">
-                        {matrizAtual.nome} • Versão {matrizAtual.versao}
+                <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-slate-900">
+                        {matrizAtual
+                          ? `${matrizAtual.nome} (${matrizAtual.versao})`
+                          : `${cursoAtual.nome} — Sem matriz`}
                       </h2>
-                      <InfoButton
-                        text={`Estrutura dividida em ${matrizAtual.periodos.length} períodos curriculares. Vincule disciplinas abaixo para permitir importação automática nas turmas.`}
-                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {matrizAtual && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMostrarFormVinculo((v) => !v);
+                            setMostrarFormMatriz(false);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
+                        >
+                          {mostrarFormVinculo
+                            ? "Fechar Vínculo"
+                            : "+ Vincular Disciplina"}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMostrarFormMatriz((v) => !v);
+                          setMostrarFormVinculo(false);
+                        }}
+                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs cursor-pointer"
+                      >
+                        {mostrarFormMatriz ? "Fechar" : "+ Nova Matriz"}
+                      </button>
                     </div>
                   </div>
+
+                  {mostrarFormMatriz && (
+                    <form
+                      onSubmit={handleCriarMatriz}
+                      className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end"
+                    >
+                      <div className="sm:col-span-2">
+                        <label className="block text-[11px] text-slate-500 mb-1">
+                          Nome
+                        </label>
+                        <input
+                          type="text"
+                          placeholder={`Matriz ${cursoAtual.codigo}`}
+                          value={novaMatrizNome}
+                          onChange={(e) => setNovaMatrizNome(e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-slate-500 mb-1">
+                          Versão / Períodos
+                        </label>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="text"
+                            required
+                            value={novaMatrizVersao}
+                            onChange={(e) =>
+                              setNovaMatrizVersao(e.target.value)
+                            }
+                            className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                          />
+                          <input
+                            type="number"
+                            min={1}
+                            max={12}
+                            value={novaMatrizPeriodos}
+                            onChange={(e) =>
+                              setNovaMatrizPeriodos(Number(e.target.value))
+                            }
+                            className="w-14 rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-center"
+                          />
+                        </div>
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer"
+                      >
+                        Criar Matriz
+                      </button>
+                    </form>
+                  )}
+
+                  {mostrarFormVinculo && matrizAtual && (
+                    <form
+                      onSubmit={handleVincularDisciplina}
+                      className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-end gap-2.5"
+                    >
+                      <div className="w-full sm:w-40">
+                        <label className="block text-[11px] text-slate-500 mb-1">
+                          Período
+                        </label>
+                        <select
+                          required
+                          value={periodoAlvoId}
+                          onChange={(e) => setPeriodoAlvoId(e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        >
+                          <option value="">Selecione...</option>
+                          {matrizAtual.periodos.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.numero}º Período
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="flex-1 w-full">
+                        <label className="block text-[11px] text-slate-500 mb-1">
+                          Disciplina
+                        </label>
+                        <select
+                          required
+                          value={disciplinaAlvoId}
+                          onChange={(e) => setDisciplinaAlvoId(e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        >
+                          <option value="">Selecione...</option>
+                          {disciplinas.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              [{d.codigo}] {d.nome} ({d.cargaHorariaTotal}h)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shrink-0 cursor-pointer"
+                      >
+                        Vincular
+                      </button>
+                    </form>
+                  )}
                 </div>
 
-                {/* Barra de Vínculo Rápido de Disciplina ao Período */}
-                <form
-                  onSubmit={handleVincularDisciplina}
-                  className="bg-blue-50/70 rounded-2xl border border-blue-200 p-4 flex flex-col sm:flex-row items-end gap-3"
-                >
-                  <div className="w-full sm:w-48">
-                    <label className="block text-[11px] font-normal text-blue-900 mb-1">
-                      Período da Matriz
-                    </label>
-                    <select
-                      required
-                      value={periodoAlvoId}
-                      onChange={(e) => setPeriodoAlvoId(e.target.value)}
-                      className="w-full rounded-lg border border-blue-300 bg-white px-2.5 py-2 text-xs font-normal text-slate-800"
-                    >
-                      <option value="">Selecione o período...</option>
-                      {matrizAtual.periodos.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.numero}º Período ({p.nome})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="flex-1 w-full">
-                    <label className="block text-[11px] font-normal text-blue-900 mb-1">
-                      Disciplina do Catálogo Institucional
-                    </label>
-                    <select
-                      required
-                      value={disciplinaAlvoId}
-                      onChange={(e) => setDisciplinaAlvoId(e.target.value)}
-                      className="w-full rounded-lg border border-blue-300 bg-white px-2.5 py-2 text-xs font-normal text-slate-800"
-                    >
-                      <option value="">Selecione uma disciplina...</option>
-                      {disciplinas.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          [{d.codigo}] {d.nome} ({d.cargaHorariaTotal}h)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isPending}
-                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shrink-0"
-                  >
-                    + Vincular ao Período
-                  </button>
-                </form>
-
-                {/* Lista de Períodos da Matriz */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {matrizAtual.periodos.map((p) => (
-                    <div
-                      key={p.id}
-                      className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
-                          <span className="font-medium text-xs text-slate-800">
-                            {p.numero}º Período • {p.nome}
+                {matrizAtual ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {matrizAtual.periodos.map((p) => (
+                      <div
+                        key={p.id}
+                        className="bg-white rounded-xl border border-slate-200 p-3.5"
+                      >
+                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                          <span className="font-medium text-xs text-slate-900">
+                            {p.numero}º Período
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-normal text-[10px]">
-                            {p.disciplinas.length} disciplina(s)
+                          <span className="text-[11px] text-slate-400">
+                            {p.disciplinas.length} disc.
                           </span>
                         </div>
 
                         {p.disciplinas.length === 0 ? (
-                          <p className="text-xs text-slate-400 italic py-4 text-center">
-                            Nenhuma disciplina vinculada a este período.
+                          <p className="text-[11px] text-slate-400 py-1">
+                            Sem disciplinas vinculadas
                           </p>
                         ) : (
-                          <ul className="space-y-2">
+                          <ul className="space-y-1.5">
                             {p.disciplinas.map((dm) => (
                               <li
                                 key={dm.id}
-                                className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200/80 text-xs"
+                                className="flex items-center justify-between gap-2 py-1 text-xs"
                               >
-                                <div>
+                                <div className="truncate">
                                   <span className="font-medium text-blue-700 mr-1.5">
-                                    [{dm.disciplina.codigo}]
+                                    {dm.disciplina.codigo}
                                   </span>
-                                  <span className="font-normal text-slate-800">
+                                  <span className="text-slate-800">
                                     {dm.disciplina.nome}
-                                  </span>
-                                  <span className="text-[10px] text-slate-500 ml-1.5">
-                                    ({dm.disciplina.cargaHorariaTotal}h)
                                   </span>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => handleDesvincular(dm.id)}
-                                  className="text-[10px] text-red-600 hover:underline font-normal shrink-0"
+                                  className="text-[11px] text-slate-400 hover:text-red-600 shrink-0 cursor-pointer"
+                                  title="Remover vínculo"
                                 >
-                                  Remover
+                                  ✕
                                 </button>
                               </li>
                             ))}
                           </ul>
                         )}
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+                    Clique em &ldquo;+ Nova Matriz&rdquo; acima para estruturar os períodos deste curso.
+                  </div>
+                )}
               </>
             ) : (
-              <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-                Selecione um curso à esquerda ou crie uma matriz curricular para visualizar seus períodos.
+              <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+                Selecione um curso à esquerda.
               </div>
             )}
           </div>
         </div>
       ) : (
-        /* ABA 2: CATÁLOGO COMPARTILHADO DE DISCIPLINAS */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form
-            onSubmit={handleCriarDisciplina}
-            className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3"
-          >
-            <div className="flex items-center gap-1.5">
-              <h3 className="text-sm font-medium text-slate-900">
-                + Nova Disciplina no Catálogo
-              </h3>
-              <InfoButton text="Disciplinas cadastradas aqui ficam disponíveis para vínculo nas matrizes de qualquer curso." />
-            </div>
-            <div>
-              <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                Código Único
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Ex: COMP-IA01"
-                value={discCodigo}
-                onChange={(e) => setDiscCodigo(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-normal"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                Nome da Disciplina
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Ex: Aprendizado de Máquina"
-                value={discNome}
-                onChange={(e) => setDiscNome(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-normal"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                Carga Horária Semestral (horas)
-              </label>
-              <input
-                type="number"
-                required
-                min={20}
-                max={200}
-                value={discCH}
-                onChange={(e) => setDiscCH(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-normal"
-              />
-            </div>
+        /* ABA 2: CATÁLOGO DE DISCIPLINAS */
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h2 className="text-sm font-medium text-slate-900">
+              Disciplinas ({disciplinas.length})
+            </h2>
             <button
-              type="submit"
-              disabled={isPending}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors"
+              type="button"
+              onClick={() => setMostrarFormDisciplina((v) => !v)}
+              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
             >
-              Cadastrar Disciplina no Catálogo
+              {mostrarFormDisciplina ? "Fechar" : "+ Nova Disciplina"}
             </button>
-          </form>
+          </div>
 
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-slate-200">
-              <h3 className="text-sm font-medium text-slate-900">
-                Catálogo Institucional de Disciplinas ({disciplinas.length})
-              </h3>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium uppercase text-slate-500">
-                    <th className="py-3 px-4">Código</th>
-                    <th className="py-3 px-4">Disciplina</th>
-                    <th className="py-3 px-4">CH Total</th>
-                    <th className="py-3 px-4">Matrizes Onde é Utilizada</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {disciplinas.map((d) => (
-                    <tr key={d.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-medium text-blue-700">
-                        {d.codigo}
-                      </td>
-                      <td className="py-3 px-4 font-normal text-slate-900">
-                        {d.nome}
-                      </td>
-                      <td className="py-3 px-4 text-slate-600 font-normal">
-                        {d.cargaHorariaTotal}h
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {d.matrizes.length === 0 ? (
-                            <span className="text-slate-400 italic">
-                              Não vinculada
+          {mostrarFormDisciplina && (
+            <form
+              onSubmit={handleCriarDisciplina}
+              className="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row items-end gap-2.5"
+            >
+              <div className="w-full sm:w-36">
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Código
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="COMP-IA01"
+                  value={discCodigo}
+                  onChange={(e) => setDiscCodigo(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div className="flex-1 w-full">
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Nome da Disciplina
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ex: Aprendizado de Máquina"
+                  value={discNome}
+                  onChange={(e) => setDiscNome(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div className="w-full sm:w-28">
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Carga Horária
+                </label>
+                <input
+                  type="number"
+                  required
+                  min={20}
+                  max={200}
+                  value={discCH}
+                  onChange={(e) => setDiscCH(Number(e.target.value))}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isPending}
+                className="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs shrink-0 cursor-pointer"
+              >
+                Salvar
+              </button>
+            </form>
+          )}
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium text-slate-500">
+                  <th className="py-2.5 px-4">Código</th>
+                  <th className="py-2.5 px-4">Disciplina</th>
+                  <th className="py-2.5 px-4">CH</th>
+                  <th className="py-2.5 px-4">Cursos</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {disciplinas.map((d) => (
+                  <tr key={d.id} className="hover:bg-slate-50/70">
+                    <td className="py-2.5 px-4 font-medium text-blue-700">
+                      {d.codigo}
+                    </td>
+                    <td className="py-2.5 px-4 text-slate-900">{d.nome}</td>
+                    <td className="py-2.5 px-4 text-slate-500">
+                      {d.cargaHorariaTotal}h
+                    </td>
+                    <td className="py-2.5 px-4">
+                      <div className="flex flex-wrap gap-1">
+                        {d.matrizes.length === 0 ? (
+                          <span className="text-slate-400">—</span>
+                        ) : (
+                          d.matrizes.map((m) => (
+                            <span
+                              key={m.id}
+                              className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px]"
+                            >
+                              {m.periodoCurricular.matriz.curso.codigo} (
+                              {m.periodoCurricular.numero}º)
                             </span>
-                          ) : (
-                            d.matrizes.map((m) => (
-                              <span
-                                key={m.id}
-                                className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-normal text-[10px]"
-                              >
-                                {m.periodoCurricular.matriz.curso.codigo} •{" "}
-                                {m.periodoCurricular.numero}º Per.
-                              </span>
-                            ))
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                          ))
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

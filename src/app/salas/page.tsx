@@ -1,25 +1,30 @@
 import { getDadosSalasEHorarios } from "@/lib/services/grade-service";
 import SalasHorariosClient from "@/components/salas/SalasHorariosClient";
-import InfoButton from "@/components/ui/InfoButton";
 import DbStatusBanner from "@/components/ui/DbStatusBanner";
 
 export const dynamic = "force-dynamic";
 
 export default async function SalasEHorariosPage() {
-  const { salas, slotsManha, slotsNoite, erroBanco } = await getDadosSalasEHorarios();
+  const { salas, slotsManha, slotsNoite, erroBanco } =
+    await getDadosSalasEHorarios();
 
   return (
-    <main className="flex-1 p-6 lg:p-8 space-y-6 max-w-[1500px] w-full mx-auto">
+    <main className="flex-1 p-5 lg:p-7 space-y-5 max-w-[1280px] w-full mx-auto">
       <DbStatusBanner erro={erroBanco} />
-      <header className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-        <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium uppercase tracking-wide">
-          Espaços Físicos e Horários
-        </span>
-        <div className="flex items-center gap-2 mt-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Salas Físicas, Capacidades e Horários Disponíveis
-          </h1>
-          <InfoButton text="Gerencie o inventário de salas de aula e laboratórios, capacidades de alunos, bloqueios por manutenção ou períodos de indisponibilidade e consulte as grades de horários dos turnos." />
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          Salas
+        </h1>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800">
+            Manhã 07:30–10:50
+          </span>
+          <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800">
+            Noite 18:30–21:50
+          </span>
+          <span className="px-2 py-0.5 rounded bg-teal-50 text-teal-800">
+            Sábado Remoto
+          </span>
         </div>
       </header>
 

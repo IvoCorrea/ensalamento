@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import InfoButton from "@/components/ui/InfoButton";
 import {
   gerarNovaPropostaAutomaticaAction,
   atualizarAlocacaoManualAction,
@@ -91,11 +90,11 @@ interface SlotTempo {
 }
 
 const DIAS_SEMANA = [
-  { key: "SEGUNDA", label: "Segunda-feira", curto: "Seg" },
-  { key: "TERCA", label: "Terça-feira", curto: "Ter" },
-  { key: "QUARTA", label: "Quarta-feira", curto: "Qua" },
-  { key: "QUINTA", label: "Quinta-feira", curto: "Qui" },
-  { key: "SEXTA", label: "Sexta-feira", curto: "Sex" },
+  { key: "SEGUNDA", label: "Segunda", curto: "Seg" },
+  { key: "TERCA", label: "Terça", curto: "Ter" },
+  { key: "QUARTA", label: "Quarta", curto: "Qua" },
+  { key: "QUINTA", label: "Quinta", curto: "Qui" },
+  { key: "SEXTA", label: "Sexta", curto: "Sex" },
 ] as const;
 
 function paraMinutos(h: string): number {
@@ -175,13 +174,13 @@ export default function GradeAlocacaoClient({
     "SEGUNDA" | "TERCA" | "QUARTA" | "QUINTA" | "SEXTA"
   >("SEGUNDA");
 
-  const [mostrarOutrasTurmas, setMostrarOutrasTurmas] = useState(true);
+  const [mostrarOutrasTurmas, setMostrarOutrasTurmas] = useState(false);
   const [feedback, setFeedback] = useState<{
     tipo: "ok" | "erro";
     msg: string;
   } | null>(null);
 
-  // Modal de Edição de Alocação Existente
+  // Modal de Edição
   const [alocacaoEditando, setAlocacaoEditando] =
     useState<AlocacaoItem | null>(null);
   const [editDia, setEditDia] = useState<AlocacaoItem["diaSemana"]>("SEGUNDA");
@@ -190,7 +189,7 @@ export default function GradeAlocacaoClient({
   const [editSalaId, setEditSalaId] = useState<string>("");
   const [forcarConflito, setForcarConflito] = useState(false);
 
-  // Modal de Nova Alocação Manual para Componente Pendente
+  // Modal de Nova Alocação Manual
   const [componenteAlocando, setComponenteAlocando] =
     useState<ComponentePendenteItem | null>(null);
   const [novoDia, setNovoDia] =
@@ -257,15 +256,17 @@ export default function GradeAlocacaoClient({
       if (!res.sucesso) {
         setFeedback({
           tipo: "erro",
-          msg: res.erro || "Erro ao gerar proposta automática.",
+          msg: res.erro || "Erro ao gerar proposta.",
         });
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Nova proposta gerada com sucesso: ${res.totalAlocados} alocações realizadas (${res.totalConflitos} conflitos).`,
+          msg: `Nova proposta gerada (${res.totalAlocados} alocações).`,
         });
         if (res.propostaId) {
-          router.push(`/grade?proposta=${res.propostaId}&turma=${turmaSelecionadaCodigo}`);
+          router.push(
+            `/grade?proposta=${res.propostaId}&turma=${turmaSelecionadaCodigo}`
+          );
         }
         router.refresh();
       }
@@ -297,7 +298,7 @@ export default function GradeAlocacaoClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Alocação de "${alocacaoEditando.componente.oferta.disciplina.nome}" atualizada com sucesso!`,
+          msg: "Alocação atualizada.",
         });
         setAlocacaoEditando(null);
         router.refresh();
@@ -312,7 +313,7 @@ export default function GradeAlocacaoClient({
       if (res.sucesso) {
         setFeedback({
           tipo: "ok",
-          msg: "Alocação removida (atividade voltou para a fila de pendentes).",
+          msg: "Alocação removida.",
         });
         setAlocacaoEditando(null);
         router.refresh();
@@ -341,12 +342,12 @@ export default function GradeAlocacaoClient({
       if (!res.sucesso) {
         setFeedback({
           tipo: "erro",
-          msg: res.erro || "Conflito detectado na alocação manual.",
+          msg: res.erro || "Conflito detectado na alocação.",
         });
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Componente de "${componenteAlocando.oferta.disciplina.nome}" alocado manualmente!`,
+          msg: "Componente alocado manualmente.",
         });
         setComponenteAlocando(null);
         router.refresh();
@@ -354,11 +355,6 @@ export default function GradeAlocacaoClient({
     });
   };
 
-  const pendentesDaTurmaAtual = componentesNaoAlocados.filter(
-    (c) => c.oferta.turma.codigo === turmaAtual?.codigo
-  );
-
-  // Alocações de Sábado (DOL / Remoto) da turma selecionada
   const alocacoesSabadoTurma = alocacoes.filter(
     (a) =>
       a.diaSemana === "SABADO" &&
@@ -366,130 +362,99 @@ export default function GradeAlocacaoClient({
   );
 
   return (
-    <div className="space-y-6">
-      {/* Barra Superior de Proposta + Alternador de Perspectiva */}
-      <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <label className="block text-[10px] font-normal uppercase tracking-wider text-slate-400 mb-1">
-                Proposta de Grade Ativa
-              </label>
-              <select
-                value={propostaAtual?.id ?? ""}
-                onChange={(e) =>
-                  router.push(
-                    `/grade?proposta=${e.target.value}&turma=${turmaSelecionadaCodigo}`
-                  )
-                }
-                className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-normal text-slate-900"
-              >
-                {propostas.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nome} [{p.status}]
-                  </option>
-                ))}
-              </select>
-            </div>
+    <div className="space-y-4">
+      {/* Barra de Controles Compacta */}
+      <section className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={propostaAtual?.id ?? ""}
+              onChange={(e) =>
+                router.push(
+                  `/grade?proposta=${e.target.value}&turma=${turmaSelecionadaCodigo}`
+                )
+              }
+              className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900"
+            >
+              {propostas.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nome} [{p.status}]
+                </option>
+              ))}
+            </select>
 
             {validacao && (
-              <div className="pt-4">
-                <Link
-                  href={`/validacao?proposta=${propostaAtual?.id ?? ""}`}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border ${
-                    validacao.statusValidacao === "VALIDA_COMPLETA"
-                      ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-                      : validacao.statusValidacao === "VALIDA_PARCIAL"
-                      ? "bg-amber-50 border-amber-300 text-amber-800"
-                      : "bg-red-50 border-red-300 text-red-800"
-                  }`}
-                >
-                  <span>
-                    {validacao.statusValidacao === "VALIDA_COMPLETA"
-                      ? "✓ Proposta Válida (0 Conflitos)"
-                      : validacao.statusValidacao === "VALIDA_PARCIAL"
-                      ? `⚠ Parcial (${componentesNaoAlocados.length} não alocados)`
-                      : `✕ ${validacao.totalConflitos} Conflito(s) Detectado(s)`}
-                  </span>
-                  <span className="underline ml-1">Auditar →</span>
-                </Link>
-              </div>
+              <Link
+                href={`/validacao?proposta=${propostaAtual?.id ?? ""}`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border ${
+                  validacao.statusValidacao === "VALIDA_COMPLETA"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                    : validacao.statusValidacao === "VALIDA_PARCIAL"
+                    ? "bg-amber-50 border-amber-200 text-amber-700"
+                    : "bg-red-50 border-red-200 text-red-700"
+                }`}
+              >
+                <span>
+                  {validacao.statusValidacao === "VALIDA_COMPLETA"
+                    ? "✓ Válida"
+                    : validacao.statusValidacao === "VALIDA_PARCIAL"
+                    ? `${componentesNaoAlocados.length} pendente(s)`
+                    : `${validacao.totalConflitos} conflito(s)`}
+                </span>
+                <span className="underline ml-0.5">Validar</span>
+              </Link>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={handleGerarPropostaAutomatica}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-xs transition-colors cursor-pointer"
-            >
-              {isPending
-                ? "Gerando Proposta Automática..."
-                : "⚡ Gerar Nova Proposta Automática"}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={handleGerarPropostaAutomatica}
+            className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors cursor-pointer"
+          >
+            {isPending ? "Gerando..." : "Gerar Grade Automática"}
+          </button>
         </div>
 
-        {/* Alternador das 3 Perspectivas */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setModoVisao("TURMA")}
-              className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
-                modoVisao === "TURMA"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-              }`}
-            >
-              🎓 Visão por Turma ({turmas.length} turmas)
-            </button>
-            <button
-              type="button"
-              onClick={() => setModoVisao("SALA")}
-              className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
-                modoVisao === "SALA"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-              }`}
-            >
-              🏛️ Visão por Sala Física ({salas.length} salas)
-            </button>
-            <button
-              type="button"
-              onClick={() => setModoVisao("MAPA")}
-              className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
-                modoVisao === "MAPA"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-              }`}
-            >
-              🗺️ Mapa Geral Diário (Salas × Horários)
-            </button>
+        {/* Alternador de Visão + Seletor de Turma */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div className="inline-flex rounded-lg bg-slate-100 p-0.5 self-start">
+            {(
+              [
+                { id: "TURMA", label: "Por Turma" },
+                { id: "SALA", label: "Por Sala" },
+                { id: "MAPA", label: "Mapa Diário" },
+              ] as const
+            ).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setModoVisao(m.id)}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                  modoVisao === m.id
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
 
-          {/* Seletor Rápido de Turmas em Pílulas quando na Visão por Turma */}
           {modoVisao === "TURMA" && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-medium text-slate-500 mr-1">
-                Selecionar Turma:
-              </span>
               {turmas.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setTurmaSelecionadaCodigo(t.codigo)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     t.codigo === turmaAtual?.codigo
-                      ? "bg-blue-600 text-white shadow-2xs"
+                      ? "bg-blue-600 text-white"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
-                  {t.codigo}{" "}
-                  <span className="text-[10px] font-normal opacity-80">
-                    ({t.turno === "MANHA" ? "M" : "N"})
-                  </span>
+                  {t.codigo}
                 </button>
               ))}
             </div>
@@ -499,155 +464,113 @@ export default function GradeAlocacaoClient({
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between ${
+          className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center justify-between ${
             feedback.tipo === "ok"
-              ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-              : "bg-red-50 border-red-300 text-red-800"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-red-50 border-red-200 text-red-800"
           }`}
         >
           <span>{feedback.msg}</span>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-medium px-2"
+            className="text-slate-500 hover:text-slate-800 px-1.5 cursor-pointer"
           >
             ✕
           </button>
         </div>
       )}
 
-      {/* Alerta de Componentes Pendentes de Alocação com botão para Alocar Manualmente */}
+      {/* Barra enxuta de pendentes */}
       {componentesNaoAlocados.length > 0 && (
-        <section className="bg-amber-50/90 border border-amber-300 rounded-2xl p-4 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <h3 className="text-xs font-medium uppercase tracking-wider text-amber-900">
-                ⏳ Atividades Aguardando Alocação na Grade ({componentesNaoAlocados.length} no semestre • {pendentesDaTurmaAtual.length} na turma {turmaAtual?.codigo})
-              </h3>
-              <InfoButton text="Clique em qualquer atividade abaixo para alocar manualmente em uma sala/horário ou use o botão de geração automática acima." />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {componentesNaoAlocados.map((comp) => (
-              <div
-                key={comp.id}
-                className="flex items-center gap-2.5 bg-white px-3 py-2 rounded-xl border border-amber-300 shadow-2xs text-xs"
-              >
-                <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
-                  {comp.oferta.turma.codigo}
-                </span>
-                <div>
-                  <div className="font-normal text-slate-900">
-                    {comp.oferta.disciplina.nome}
-                  </div>
-                  <div className="text-[10px] text-slate-500">
-                    {comp.tipo} • {comp.blocosSemanais} blocos (
-                    {comp.blocosSemanais * 50}m) •{" "}
-                    {comp.requerSalaFisica
-                      ? `Exige sala >= ${comp.oferta.turma.qtdAlunos} lug.`
-                      : "Remoto/Sábado"}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => abrirModalAlocarPendente(comp)}
-                  className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-[11px]"
-                >
-                  Alocar →
-                </button>
-              </div>
-            ))}
-          </div>
+        <section className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-amber-900 mr-1">
+            Pendentes ({componentesNaoAlocados.length}):
+          </span>
+          {componentesNaoAlocados.map((comp) => (
+            <button
+              key={comp.id}
+              type="button"
+              onClick={() => abrirModalAlocarPendente(comp)}
+              className="inline-flex items-center gap-1.5 bg-white hover:border-blue-400 px-2.5 py-1 rounded-lg border border-amber-300 text-xs cursor-pointer transition-colors"
+            >
+              <span className="font-semibold text-slate-800">
+                {comp.oferta.turma.codigo}
+              </span>
+              <span className="text-slate-600">
+                {comp.oferta.disciplina.nome}
+              </span>
+              <span className="text-blue-600 font-medium">Alocar →</span>
+            </button>
+          ))}
         </section>
       )}
 
-      {/* ===================================================================== */}
-      {/* MODO 1: VISÃO POR TURMA (Multi-Turma + Sua Turma vs Outras Turmas)     */}
-      {/* ===================================================================== */}
-      {modoVisao === "TURMA" && !turmaAtual && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-          Nenhuma turma disponível para exibição na grade.
-        </div>
-      )}
+      {/* MODO 1: POR TURMA */}
       {modoVisao === "TURMA" && turmaAtual && (
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-medium text-sm">
-                  Turma {turmaAtual.codigo}
-                </span>
-                <span className="px-2.5 py-0.5 rounded bg-slate-800 text-blue-300 font-medium text-xs">
-                  {turmaAtual.turno === "MANHA"
-                    ? "Turno Manhã (07:30 - 10:50)"
-                    : "Turno Noite (18:30 - 21:50)"}
-                </span>
-                <span className="px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium text-xs">
-                  {turmaAtual.qtdAlunos} alunos estimados
-                </span>
-              </div>
-              <h2 className="text-lg font-medium mt-2">
-                {turmaAtual.curso.nome}{" "}
-                {turmaAtual.periodoCurricular
-                  ? `• ${turmaAtual.periodoCurricular.numero}º Período`
-                  : ""}
-              </h2>
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-slate-900">
+                {turmaAtual.codigo}
+              </span>
+              <span className="text-slate-500">• {turmaAtual.curso.nome}</span>
+              <span className="px-2 py-0.5 rounded bg-slate-200/70 text-slate-700 text-[11px]">
+                {turmaAtual.turno === "MANHA" ? "Manhã" : "Noite"} •{" "}
+                {turmaAtual.qtdAlunos} alunos
+              </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-xs font-normal text-slate-300 cursor-pointer bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
+            <div className="flex items-center gap-3 text-xs">
+              <label className="flex items-center gap-1.5 text-slate-600 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={mostrarOutrasTurmas}
                   onChange={(e) => setMostrarOutrasTurmas(e.target.checked)}
-                  className="rounded"
                 />
-                Exibir &ldquo;Outras Turmas&rdquo; no mesmo horário
+                Comparar outras turmas
               </label>
 
               <Link
                 href={`/turmas?turma=${turmaAtual.id}`}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-normal text-xs border border-slate-700"
+                className="text-blue-600 hover:underline font-medium"
               >
-                Gerenciar Ofertas da Turma →
+                Ofertas →
               </Link>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse table-fixed min-w-[1100px]">
+            <table className="w-full border-collapse table-fixed min-w-[960px]">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs font-medium">
-                  <th className="w-32 py-3.5 px-3 text-center border-r border-slate-200">
-                    Horários ({turmaAtual.turno})
+                <tr className="bg-slate-50/70 border-b border-slate-200 text-slate-600 text-[11px] font-medium">
+                  <th className="w-28 py-2.5 px-3 text-center border-r border-slate-200">
+                    Horário
                   </th>
                   {DIAS_SEMANA.map((d) => (
                     <th
                       key={d.key}
-                      className="py-3.5 px-3 text-center border-r border-slate-200"
+                      className="py-2.5 px-3 text-center border-r border-slate-200"
                     >
                       {d.label}
                     </th>
                   ))}
-                  <th className="w-56 py-3.5 px-3 text-center bg-teal-50 text-teal-900">
-                    Sábado (Online / DOL)
+                  <th className="w-48 py-2.5 px-3 text-center bg-teal-50/60 text-teal-800">
+                    Sábado (Remoto)
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-xs">
                 {slotsAtivosTurma.map((slot, slotIdx) => (
                   <tr key={slot.inicio} className="align-top">
-                    {/* Coluna do Bloco de 50m */}
-                    <td className="py-4 px-3 border-r border-slate-200 bg-slate-50 text-center align-middle">
-                      <div className="font-medium text-slate-900 text-xs">
-                        {slot.inicio} - {slot.fim}
+                    <td className="py-3.5 px-2 border-r border-slate-200 bg-slate-50/50 text-center align-middle">
+                      <div className="font-medium text-slate-800 text-xs">
+                        {slot.inicio}
                       </div>
-                      <div className="text-[10px] font-normal text-slate-400 mt-0.5">
-                        {slotIdx + 1}º Bloco (50m)
+                      <div className="text-[10px] text-slate-400">
+                        {slot.fim}
                       </div>
                     </td>
 
-                    {/* Segunda a Sexta */}
                     {DIAS_SEMANA.map((dia) => {
                       const alocsSlot = alocacoes.filter(
                         (a) =>
@@ -674,142 +597,94 @@ export default function GradeAlocacaoClient({
                       return (
                         <td
                           key={dia.key}
-                          className="p-2.5 border-r border-slate-200 space-y-2.5 bg-white"
+                          className="p-2 border-r border-slate-200 space-y-1.5 bg-white"
                         >
-                          {/* Bloco SUA TURMA */}
-                          <div>
-                            <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400 mb-1">
-                              Sua Turma ({turmaAtual.codigo})
+                          {suaTurmaAlocs.length === 0 ? (
+                            <div className="py-3 text-center text-slate-300 text-xs select-none">
+                              —
                             </div>
-                            {suaTurmaAlocs.length === 0 ? (
-                              <div className="rounded-lg border border-dashed border-slate-200 p-2 text-center text-[11px] text-slate-400">
-                                Horário Livre
-                              </div>
-                            ) : (
-                              suaTurmaAlocs.map((aloc) => {
-                                const temConflito = idsComConflito.has(aloc.id);
-                                return (
-                                  <div
-                                    key={aloc.id}
-                                    onClick={() => abrirModalEdicao(aloc)}
-                                    className={`p-2.5 rounded-xl border cursor-pointer transition-all shadow-2xs ${
-                                      temConflito
-                                        ? "bg-red-50 border-red-400 ring-2 ring-red-400/30"
-                                        : "bg-blue-50/90 border-blue-300 hover:border-blue-500"
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-1">
-                                      <span className="px-1.5 py-0.5 rounded bg-blue-700 text-white font-medium text-[10px]">
-                                        {aloc.sala
-                                          ? `Sala ${aloc.sala.codigo}`
-                                          : "Sem Sala"}
-                                      </span>
-                                      <span className="text-[10px] font-medium text-blue-900">
-                                        {aloc.horaInicio}-{aloc.horaFim}
-                                      </span>
-                                    </div>
-                                    <div className="font-normal text-slate-900 mt-1.5 leading-snug">
-                                      {aloc.componente.oferta.disciplina.nome}
-                                    </div>
-                                    <div className="flex items-center justify-between mt-1.5 text-[10px] text-slate-600">
-                                      <span>
-                                        {aloc.sala
-                                          ? `${aloc.sala.bloco} • ${aloc.sala.andar}`
-                                          : "Remoto"}
-                                      </span>
-                                      {aloc.sala && (
-                                        <span className="font-medium">
-                                          {turmaAtual.qtdAlunos}/
-                                          {aloc.sala.capacidade} lug.
-                                        </span>
-                                      )}
-                                    </div>
-                                    <div className="mt-1 text-[9px] font-medium text-blue-700 underline">
-                                      Clique para trocar sala/horário
-                                    </div>
+                          ) : (
+                            suaTurmaAlocs.map((aloc) => {
+                              const temConflito = idsComConflito.has(aloc.id);
+                              return (
+                                <div
+                                  key={aloc.id}
+                                  onClick={() => abrirModalEdicao(aloc)}
+                                  className={`p-2 rounded-lg border cursor-pointer transition-colors ${
+                                    temConflito
+                                      ? "bg-red-50 border-red-400"
+                                      : "bg-blue-50/80 border-blue-200 hover:border-blue-400"
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white font-medium text-[10px]">
+                                      {aloc.sala
+                                        ? `Sala ${aloc.sala.codigo}`
+                                        : "Remoto"}
+                                    </span>
+                                    <span className="text-[10px] text-slate-500">
+                                      {aloc.horaInicio}–{aloc.horaFim}
+                                    </span>
                                   </div>
-                                );
-                              })
-                            )}
-                          </div>
+                                  <div className="text-slate-900 mt-1 leading-snug line-clamp-2">
+                                    {aloc.componente.oferta.disciplina.nome}
+                                  </div>
+                                </div>
+                              );
+                            })
+                          )}
 
-                          {/* Bloco OUTRAS TURMAS */}
                           {mostrarOutrasTurmas &&
                             outrasTurmasAlocs.length > 0 && (
-                              <div className="pt-2 border-t border-slate-100">
-                                <div className="text-[9px] font-medium uppercase tracking-wider text-slate-400 mb-1">
-                                  Outras Turmas ({outrasTurmasAlocs.length})
-                                </div>
-                                <div className="space-y-1">
-                                  {outrasTurmasAlocs.map((ot) => (
-                                    <div
-                                      key={ot.id}
-                                      onClick={() => abrirModalEdicao(ot)}
-                                      className="p-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer text-[10px]"
-                                    >
-                                      <div className="flex items-center justify-between font-medium text-slate-700">
-                                        <span>
-                                          {ot.componente.oferta.turma.codigo}
-                                        </span>
-                                        <span className="text-blue-700">
-                                          {ot.sala
-                                            ? `Sala ${ot.sala.codigo}`
-                                            : "Online"}
-                                        </span>
-                                      </div>
-                                      <div className="truncate text-slate-500">
-                                        {ot.componente.oferta.disciplina.nome}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
+                              <div className="pt-1.5 border-t border-slate-100 space-y-1">
+                                {outrasTurmasAlocs.map((ot) => (
+                                  <div
+                                    key={ot.id}
+                                    onClick={() => abrirModalEdicao(ot)}
+                                    className="px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer text-[10px] flex items-center justify-between gap-1"
+                                  >
+                                    <span className="font-medium text-slate-700">
+                                      {ot.componente.oferta.turma.codigo}
+                                    </span>
+                                    <span className="text-slate-500 truncate">
+                                      {ot.sala
+                                        ? `S. ${ot.sala.codigo}`
+                                        : "Online"}
+                                    </span>
+                                  </div>
+                                ))}
                               </div>
                             )}
                         </td>
                       );
                     })}
 
-                    {/* Coluna de Sábado (Renderizada apenas na primeira linha com rowSpan=4) */}
                     {slotIdx === 0 && (
                       <td
                         rowSpan={slotsAtivosTurma.length}
-                        className="p-3 bg-teal-50/40 align-top space-y-3"
+                        className="p-2.5 bg-teal-50/30 align-top space-y-2"
                       >
-                        <div className="p-2.5 rounded-xl bg-teal-100/80 border border-teal-300 text-teal-950 flex items-center justify-between gap-1.5">
-                          <div className="font-medium text-[11px] uppercase">
-                            Sábado • Atividades Online / Remotas
-                          </div>
-                          <InfoButton
-                            align="right"
-                            text="Atividades remotas e disciplinas online alocadas aos sábados sem uso de sala física no campus."
-                          />
-                        </div>
-
                         {alocacoesSabadoTurma.length === 0 ? (
-                          <div className="p-4 rounded-xl border border-dashed border-teal-300 text-center text-xs text-teal-700">
-                            Nenhuma disciplina DOL ou componente Híbrido Remoto para {turmaAtual.codigo}.
+                          <div className="py-4 text-center text-[11px] text-slate-400">
+                            Sem aulas remotas
                           </div>
                         ) : (
                           alocacoesSabadoTurma.map((aloc) => (
                             <div
                               key={aloc.id}
                               onClick={() => abrirModalEdicao(aloc)}
-                              className="p-3 rounded-xl bg-white border border-teal-300 shadow-2xs space-y-1.5 cursor-pointer hover:border-teal-500"
+                              className="p-2.5 rounded-lg bg-white border border-teal-200 space-y-1 cursor-pointer hover:border-teal-400"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="px-2 py-0.5 rounded bg-teal-700 text-white font-medium text-[10px]">
-                                  {aloc.componente.oferta.modalidade} (
-                                  {aloc.componente.tipo})
+                                <span className="px-1.5 py-0.5 rounded bg-teal-600 text-white font-medium text-[10px]">
+                                  {aloc.componente.oferta.modalidade}
                                 </span>
-                                <span className="text-[10px] font-medium text-teal-800">
-                                  {aloc.horaInicio}-{aloc.horaFim}
+                                <span className="text-[10px] text-teal-800">
+                                  {aloc.horaInicio}–{aloc.horaFim}
                                 </span>
                               </div>
-                              <div className="font-normal text-slate-900">
+                              <div className="text-slate-900 leading-snug">
                                 {aloc.componente.oferta.disciplina.nome}
-                              </div>
-                              <div className="text-[10px] font-normal text-teal-700">
-                                💻 Ambiente Virtual • Sem Sala Física
                               </div>
                             </div>
                           ))
@@ -824,89 +699,67 @@ export default function GradeAlocacaoClient({
         </section>
       )}
 
-      {/* ===================================================================== */}
-      {/* MODO 2: VISÃO POR SALA FÍSICA (Ocupação Semanal da Sala) */}
-      {/* ===================================================================== */}
-      {modoVisao === "SALA" && !salaAtual && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-          Nenhuma sala física disponível para exibição na grade.
-        </div>
-      )}
+      {/* MODO 2: POR SALA */}
       {modoVisao === "SALA" && salaAtual && (
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white">
-            <div className="flex flex-wrap items-center gap-3">
-              <div>
-                <label className="block text-[10px] font-normal uppercase text-slate-400 mb-1">
-                  Selecionar Sala Física
-                </label>
-                <select
-                  value={salaAtual.id}
-                  onChange={(e) => setSalaSelecionadaId(e.target.value)}
-                  className="rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-normal text-white"
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                value={salaAtual.id}
+                onChange={(e) => setSalaSelecionadaId(e.target.value)}
+                className="rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs text-slate-900"
+              >
+                {salas.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    Sala {s.codigo} ({s.capacidade} lug.)
+                    {s.emManutencao ? " [Manutenção]" : ""}
+                  </option>
+                ))}
+              </select>
+
+              <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setTurnoSalaVisao("MANHA")}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                    turnoSalaVisao === "MANHA"
+                      ? "bg-white text-slate-900 shadow-2xs"
+                      : "text-slate-600"
+                  }`}
                 >
-                  {salas.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      Sala {s.codigo} • {s.bloco} ({s.capacidade} lug.)
-                      {s.emManutencao ? " [MANUTENÇÃO]" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-normal uppercase text-slate-400 mb-1">
-                  Turno Exibido
-                </label>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setTurnoSalaVisao("MANHA")}
-                    className={`px-3 py-2 rounded-xl text-xs font-medium ${
-                      turnoSalaVisao === "MANHA"
-                        ? "bg-amber-500 text-slate-950"
-                        : "bg-slate-800 text-slate-300"
-                    }`}
-                  >
-                    Manhã (07:30-10:50)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTurnoSalaVisao("NOITE")}
-                    className={`px-3 py-2 rounded-xl text-xs font-medium ${
-                      turnoSalaVisao === "NOITE"
-                        ? "bg-blue-600 text-white"
-                        : "bg-slate-800 text-slate-300"
-                    }`}
-                  >
-                    Noite (18:30-21:50)
-                  </button>
-                </div>
+                  Manhã
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTurnoSalaVisao("NOITE")}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                    turnoSalaVisao === "NOITE"
+                      ? "bg-white text-slate-900 shadow-2xs"
+                      : "text-slate-600"
+                  }`}
+                >
+                  Noite
+                </button>
               </div>
             </div>
 
-            <div className="text-right">
-              <div className="text-sm font-medium">
-                Sala {salaAtual.codigo} • Capacidade: {salaAtual.capacidade}{" "}
-                lugares
-              </div>
-              <div className="text-xs text-slate-400">
-                {salaAtual.bloco} • {salaAtual.andar}
-              </div>
-            </div>
+            <span className="text-xs text-slate-500">
+              {salaAtual.bloco} • {salaAtual.andar} • {salaAtual.capacidade}{" "}
+              lugares
+            </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse table-fixed min-w-[950px]">
+            <table className="w-full border-collapse table-fixed min-w-[850px]">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs font-medium">
-                  <th className="w-32 py-3.5 px-3 text-center border-r border-slate-200">
-                    Horário ({turnoSalaVisao})
+                <tr className="bg-slate-50/70 border-b border-slate-200 text-slate-600 text-[11px] font-medium">
+                  <th className="w-28 py-2.5 px-3 text-center border-r border-slate-200">
+                    Horário
                   </th>
                   {DIAS_SEMANA.map((d) => (
                     <th
                       key={d.key}
-                      className="py-3.5 px-3 text-center border-r border-slate-200"
+                      className="py-2.5 px-3 text-center border-r border-slate-200"
                     >
                       {d.label}
                     </th>
@@ -916,8 +769,8 @@ export default function GradeAlocacaoClient({
               <tbody className="divide-y divide-slate-200 text-xs">
                 {slotsAtivosSala.map((slot) => (
                   <tr key={slot.inicio}>
-                    <td className="py-4 px-3 border-r border-slate-200 bg-slate-50 text-center font-medium text-slate-800">
-                      {slot.inicio} - {slot.fim}
+                    <td className="py-3.5 px-2 border-r border-slate-200 bg-slate-50/50 text-center font-medium text-slate-700">
+                      {slot.inicio}–{slot.fim}
                     </td>
                     {DIAS_SEMANA.map((dia) => {
                       const alocsSala = alocacoes.filter(
@@ -947,43 +800,40 @@ export default function GradeAlocacaoClient({
                       return (
                         <td
                           key={dia.key}
-                          className="p-2.5 border-r border-slate-200 align-top"
+                          className="p-2 border-r border-slate-200 align-top"
                         >
                           {salaAtual.emManutencao && (
-                            <div className="p-2 rounded-lg bg-red-100 text-red-800 font-medium text-[10px] mb-1">
-                              ⚠ Sala em Manutenção Geral
+                            <div className="px-2 py-1 rounded bg-red-50 text-red-700 text-[10px] mb-1">
+                              Manutenção
                             </div>
                           )}
                           {restricao && (
-                            <div className="p-2 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-medium text-[10px] mb-1">
-                              🔒 Bloqueada: {restricao.motivo}
+                            <div className="px-2 py-1 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] mb-1">
+                              Bloqueada
                             </div>
                           )}
                           {alocsSala.length === 0 ? (
-                            <div className="p-3 rounded-lg border border-dashed border-slate-200 text-center text-[11px] text-slate-400">
-                              Sala Livre
+                            <div className="py-2.5 text-center text-slate-300">
+                              —
                             </div>
                           ) : (
                             alocsSala.map((aloc) => (
                               <div
                                 key={aloc.id}
                                 onClick={() => abrirModalEdicao(aloc)}
-                                className="p-2.5 rounded-xl bg-blue-50 border border-blue-300 cursor-pointer hover:border-blue-500 space-y-1"
+                                className="p-2 rounded-lg bg-blue-50/80 border border-blue-200 cursor-pointer hover:border-blue-400 space-y-1"
                               >
                                 <div className="flex items-center justify-between">
-                                  <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
-                                    Turma {aloc.componente.oferta.turma.codigo}
+                                  <span className="px-1.5 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
+                                    {aloc.componente.oferta.turma.codigo}
                                   </span>
-                                  <span className="text-[10px] font-medium text-blue-800">
+                                  <span className="text-[10px] text-slate-500">
                                     {aloc.componente.oferta.turma.qtdAlunos}/
-                                    {salaAtual.capacidade} lug.
+                                    {salaAtual.capacidade}
                                   </span>
                                 </div>
-                                <div className="font-normal text-slate-900">
+                                <div className="text-slate-900 leading-snug">
                                   {aloc.componente.oferta.disciplina.nome}
-                                </div>
-                                <div className="text-[10px] text-slate-500">
-                                  {aloc.horaInicio} às {aloc.horaFim}
                                 </div>
                               </div>
                             ))
@@ -999,99 +849,80 @@ export default function GradeAlocacaoClient({
         </section>
       )}
 
-      {/* ===================================================================== */}
-      {/* MODO 3: MAPA GERAL DIÁRIO (Todas as Salas × Blocos de Horário)         */}
-      {/* ===================================================================== */}
+      {/* MODO 3: MAPA DIÁRIO */}
       {modoVisao === "MAPA" && (
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white">
-            <div className="flex flex-wrap items-center gap-3">
-              <div>
-                <label className="block text-[10px] font-normal uppercase text-slate-400 mb-1">
-                  Dia da Semana
-                </label>
-                <div className="flex items-center gap-1">
-                  {DIAS_SEMANA.map((d) => (
-                    <button
-                      key={d.key}
-                      type="button"
-                      onClick={() => setDiaMapaVisao(d.key)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                        diaMapaVisao === d.key
-                          ? "bg-blue-600 text-white"
-                          : "bg-slate-800 text-slate-300"
-                      }`}
-                    >
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+            <div className="flex flex-wrap items-center gap-1">
+              {DIAS_SEMANA.map((d) => (
+                <button
+                  key={d.key}
+                  type="button"
+                  onClick={() => setDiaMapaVisao(d.key)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                    diaMapaVisao === d.key
+                      ? "bg-blue-600 text-white"
+                      : "bg-white border border-slate-200 text-slate-700"
+                  }`}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
 
-              <div>
-                <label className="block text-[10px] font-normal uppercase text-slate-400 mb-1">
-                  Turno
-                </label>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setTurnoSalaVisao("MANHA")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                      turnoSalaVisao === "MANHA"
-                        ? "bg-amber-500 text-slate-950"
-                        : "bg-slate-800 text-slate-300"
-                    }`}
-                  >
-                    Manhã
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTurnoSalaVisao("NOITE")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                      turnoSalaVisao === "NOITE"
-                        ? "bg-blue-600 text-white"
-                        : "bg-slate-800 text-slate-300"
-                    }`}
-                  >
-                    Noite
-                  </button>
-                </div>
-              </div>
+            <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5">
+              <button
+                type="button"
+                onClick={() => setTurnoSalaVisao("MANHA")}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                  turnoSalaVisao === "MANHA"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-600"
+                }`}
+              >
+                Manhã
+              </button>
+              <button
+                type="button"
+                onClick={() => setTurnoSalaVisao("NOITE")}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                  turnoSalaVisao === "NOITE"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-600"
+                }`}
+              >
+                Noite
+              </button>
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-medium">
-                  <th className="py-3 px-4 text-left border-r border-slate-200">
-                    Sala Física / Capacidade
+                <tr className="bg-slate-50/70 border-b border-slate-200 text-slate-600 text-[11px] font-medium">
+                  <th className="py-2.5 px-4 text-left border-r border-slate-200">
+                    Sala
                   </th>
                   {slotsAtivosSala.map((s) => (
                     <th
                       key={s.inicio}
-                      className="py-3 px-4 text-center border-r border-slate-200"
+                      className="py-2.5 px-3 text-center border-r border-slate-200"
                     >
-                      {s.inicio} - {s.fim}
+                      {s.inicio}–{s.fim}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-100">
                 {salas.map((s) => (
                   <tr key={s.id}>
-                    <td className="py-3 px-4 border-r border-slate-200 bg-slate-50">
-                      <div className="font-medium text-slate-900">
-                        Sala {s.codigo}{" "}
-                        {s.emManutencao && (
-                          <span className="text-[10px] text-red-600">
-                            (Manutenção)
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        {s.bloco} • {s.capacidade} lugares
-                      </div>
+                    <td className="py-2.5 px-4 border-r border-slate-200 bg-slate-50/50">
+                      <span className="font-medium text-slate-900">
+                        Sala {s.codigo}
+                      </span>
+                      <span className="text-[11px] text-slate-400 ml-1.5">
+                        ({s.capacidade})
+                      </span>
                     </td>
                     {slotsAtivosSala.map((slot) => {
                       const aloc = alocacoes.find(
@@ -1108,24 +939,22 @@ export default function GradeAlocacaoClient({
                       return (
                         <td
                           key={slot.inicio}
-                          className="p-2 border-r border-slate-200 text-center"
+                          className="p-1.5 border-r border-slate-200 text-center"
                         >
                           {aloc ? (
                             <div
                               onClick={() => abrirModalEdicao(aloc)}
-                              className="p-2 rounded-lg bg-blue-50 border border-blue-200 cursor-pointer hover:border-blue-400"
+                              className="p-1.5 rounded-md bg-blue-50/80 border border-blue-200 cursor-pointer hover:border-blue-400"
                             >
                               <div className="font-medium text-blue-900">
                                 {aloc.componente.oferta.turma.codigo}
                               </div>
-                              <div className="text-[11px] font-normal text-slate-800 truncate">
+                              <div className="text-[11px] text-slate-700 truncate">
                                 {aloc.componente.oferta.disciplina.nome}
                               </div>
                             </div>
                           ) : (
-                            <span className="text-[11px] text-slate-300">
-                              Livre
-                            </span>
+                            <span className="text-slate-300">—</span>
                           )}
                         </td>
                       );
@@ -1138,76 +967,74 @@ export default function GradeAlocacaoClient({
         </section>
       )}
 
-      {/* ===================================================================== */}
-      {/* MODAL 1: EDITAR ALOCAÇÃO EXISTENTE (Troca Manual de Sala/Dia/Horário) */}
-      {/* ===================================================================== */}
+      {/* MODAL 1: EDITAR ALOCAÇÃO */}
       {alocacaoEditando && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <form
             onSubmit={handleSalvarEdicaoAlocacao}
-            className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6 space-y-4"
+            className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-5 space-y-4"
           >
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium text-[10px]">
-                  Turma {alocacaoEditando.componente.oferta.turma.codigo} •{" "}
+                <span className="text-[11px] font-medium text-blue-700">
+                  {alocacaoEditando.componente.oferta.turma.codigo} •{" "}
                   {alocacaoEditando.componente.oferta.turma.qtdAlunos} alunos
                 </span>
-                <h3 className="text-base font-medium text-slate-900 mt-1">
-                  Ajuste Manual: {alocacaoEditando.componente.oferta.disciplina.nome}
+                <h3 className="text-sm font-semibold text-slate-900 mt-0.5">
+                  {alocacaoEditando.componente.oferta.disciplina.nome}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setAlocacaoEditando(null)}
-                className="text-slate-400 hover:text-slate-700 font-medium"
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Dia da Semana
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Dia
                 </label>
                 <select
                   value={editDia}
                   onChange={(e) =>
                     setEditDia(e.target.value as AlocacaoItem["diaSemana"])
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
+                  className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
                 >
-                  <option value="SEGUNDA">Segunda-feira</option>
-                  <option value="TERCA">Terça-feira</option>
-                  <option value="QUARTA">Quarta-feira</option>
-                  <option value="QUINTA">Quinta-feira</option>
-                  <option value="SEXTA">Sexta-feira</option>
-                  <option value="SABADO">Sábado (Online/DOL)</option>
+                  <option value="SEGUNDA">Segunda</option>
+                  <option value="TERCA">Terça</option>
+                  <option value="QUARTA">Quarta</option>
+                  <option value="QUINTA">Quinta</option>
+                  <option value="SEXTA">Sexta</option>
+                  <option value="SABADO">Sábado</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Hora Início
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Início
                 </label>
                 <input
                   type="text"
                   value={editHoraInicio}
                   onChange={(e) => setEditHoraInicio(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Hora Fim
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Fim
                 </label>
                 <input
                   type="text"
                   value={editHoraFim}
                   onChange={(e) => setEditHoraFim(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                 />
               </div>
             </div>
@@ -1215,62 +1042,58 @@ export default function GradeAlocacaoClient({
             {editDia !== "SABADO" &&
               alocacaoEditando.componente.requerSalaFisica && (
                 <div>
-                  <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                    Sala Física (Capacidade recomendada: mín.{" "}
-                    {alocacaoEditando.componente.oferta.turma.qtdAlunos} lugares)
+                  <label className="block text-[11px] text-slate-500 mb-1">
+                    Sala (mín.{" "}
+                    {alocacaoEditando.componente.oferta.turma.qtdAlunos} lug.)
                   </label>
                   <select
                     value={editSalaId}
                     onChange={(e) => setEditSalaId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                   >
-                    <option value="">Sem sala física</option>
+                    <option value="">Sem sala</option>
                     {salas.map((s) => (
                       <option key={s.id} value={s.id}>
-                        Sala {s.codigo} ({s.bloco}) — Cap: {s.capacidade} lug.
-                        {s.capacidade <
-                        alocacaoEditando.componente.oferta.turma.qtdAlunos
-                          ? " [CAPACIDADE INSUFICIENTE]"
-                          : ""}
-                        {s.emManutencao ? " [EM MANUTENÇÃO]" : ""}
+                        Sala {s.codigo} — {s.capacidade} lug.
+                        {s.emManutencao ? " [Manutenção]" : ""}
                       </option>
                     ))}
                   </select>
                 </div>
               )}
 
-            <label className="flex items-center gap-2 text-xs font-normal text-slate-600 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={forcarConflito}
                 onChange={(e) => setForcarConflito(e.target.checked)}
               />
-              Permitir salvar mesmo com conflitos detectados para revisão posterior
+              Salvar mesmo com conflito
             </label>
 
             <div className="flex items-center justify-between pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => handleRemoverAlocacao(alocacaoEditando.id)}
-                className="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-normal text-xs"
+                className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs cursor-pointer"
               >
-                Desalocar Atividade
+                Desalocar
               </button>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setAlocacaoEditando(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs"
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-medium text-xs cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
+                  className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
                 >
-                  Salvar Alteração
+                  Salvar
                 </button>
               </div>
             </div>
@@ -1278,93 +1101,91 @@ export default function GradeAlocacaoClient({
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* MODAL 2: ALOCAR COMPONENTE PENDENTE MANUALMENTE                       */}
-      {/* ===================================================================== */}
+      {/* MODAL 2: ALOCAR PENDENTE */}
       {componenteAlocando && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <form
             onSubmit={handleSalvarNovaAlocacaoManual}
-            className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6 space-y-4"
+            className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-5 space-y-4"
           >
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium text-[10px]">
-                  Turma {componenteAlocando.oferta.turma.codigo} •{" "}
+                <span className="text-[11px] font-medium text-amber-700">
+                  {componenteAlocando.oferta.turma.codigo} •{" "}
                   {componenteAlocando.oferta.turma.qtdAlunos} alunos
                 </span>
-                <h3 className="text-base font-medium text-slate-900 mt-1">
-                  Alocar Manualmente: {componenteAlocando.oferta.disciplina.nome}
+                <h3 className="text-sm font-semibold text-slate-900 mt-0.5">
+                  {componenteAlocando.oferta.disciplina.nome}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setComponenteAlocando(null)}
-                className="text-slate-400 hover:text-slate-700 font-medium"
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Dia da Semana
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Dia
                 </label>
                 <select
                   value={novoDia}
                   onChange={(e) =>
                     setNovoDia(e.target.value as AlocacaoItem["diaSemana"])
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
+                  className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
                 >
-                  <option value="SEGUNDA">Segunda-feira</option>
-                  <option value="TERCA">Terça-feira</option>
-                  <option value="QUARTA">Quarta-feira</option>
-                  <option value="QUINTA">Quinta-feira</option>
-                  <option value="SEXTA">Sexta-feira</option>
-                  <option value="SABADO">Sábado (Online/DOL)</option>
+                  <option value="SEGUNDA">Segunda</option>
+                  <option value="TERCA">Terça</option>
+                  <option value="QUARTA">Quarta</option>
+                  <option value="QUINTA">Quinta</option>
+                  <option value="SEXTA">Sexta</option>
+                  <option value="SABADO">Sábado</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Hora Início
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Início
                 </label>
                 <input
                   type="text"
                   value={novoInicio}
                   onChange={(e) => setNovoInicio(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Hora Fim
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Fim
                 </label>
                 <input
                   type="text"
                   value={novoFim}
                   onChange={(e) => setNovoFim(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                 />
               </div>
             </div>
 
             {novoDia !== "SABADO" && componenteAlocando.requerSalaFisica && (
               <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Sala Física
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Sala
                 </label>
                 <select
                   value={novaSalaId}
                   onChange={(e) => setNovaSalaId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                 >
                   {salas.map((s) => (
                     <option key={s.id} value={s.id}>
-                      Sala {s.codigo} ({s.bloco}) — Cap: {s.capacidade} lug.
+                      Sala {s.codigo} — {s.capacidade} lug.
                     </option>
                   ))}
                 </select>
@@ -1375,16 +1196,16 @@ export default function GradeAlocacaoClient({
               <button
                 type="button"
                 onClick={() => setComponenteAlocando(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium text-xs"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-medium text-xs cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
+                className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
               >
-                Confirmar Alocação
+                Alocar
               </button>
             </div>
           </form>

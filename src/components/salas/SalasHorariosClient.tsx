@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import InfoButton from "@/components/ui/InfoButton";
 import {
   criarSalaAction,
   alternarManutencaoSalaAction,
@@ -44,12 +43,10 @@ interface SalaItem {
 
 export default function SalasHorariosClient({
   salas,
-  slotsManha,
-  slotsNoite,
 }: {
   salas: SalaItem[];
-  slotsManha: { inicio: string; fim: string; label: string }[];
-  slotsNoite: { inicio: string; fim: string; label: string }[];
+  slotsManha?: { inicio: string; fim: string; label: string }[];
+  slotsNoite?: { inicio: string; fim: string; label: string }[];
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -62,14 +59,17 @@ export default function SalasHorariosClient({
     msg: string;
   } | null>(null);
 
-  // Form Nova Sala (RF07)
+  const [mostrarNovaSala, setMostrarNovaSala] = useState(false);
+  const [mostrarNovaRestricao, setMostrarNovaRestricao] = useState(false);
+
+  // Form Nova Sala
   const [codigo, setCodigo] = useState("");
   const [bloco, setBloco] = useState("Bloco A");
   const [andar, setAndar] = useState("1º Andar");
   const [capacidade, setCapacidade] = useState(50);
   const [emManutencao, setEmManutencao] = useState(false);
 
-  // Form Restrição de Horário (RN12)
+  // Form Restrição
   const [restDia, setRestDia] = useState<
     "SEGUNDA" | "TERCA" | "QUARTA" | "QUINTA" | "SEXTA"
   >("SEXTA");
@@ -96,9 +96,10 @@ export default function SalasHorariosClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Sala ${codigo.toUpperCase()} cadastrada com sucesso!`,
+          msg: `Sala ${codigo.toUpperCase()} cadastrada.`,
         });
         setCodigo("");
+        setMostrarNovaSala(false);
         router.refresh();
       }
     });
@@ -115,8 +116,8 @@ export default function SalasHorariosClient({
         setFeedback({
           tipo: "ok",
           msg: !sala.emManutencao
-            ? `Sala ${sala.codigo} colocada em manutenção.`
-            : `Sala ${sala.codigo} liberada para uso normal.`,
+            ? `Sala ${sala.codigo} em manutenção.`
+            : `Sala ${sala.codigo} liberada.`,
         });
         router.refresh();
       }
@@ -149,7 +150,7 @@ export default function SalasHorariosClient({
         diaSemana: restDia,
         horaInicio: restInicio,
         horaFim: restFim,
-        motivo: restMotivo || "Bloqueio de horário / limpeza / manutenção",
+        motivo: restMotivo || "Indisponível",
       });
       if (!res.sucesso) {
         setFeedback({
@@ -159,9 +160,10 @@ export default function SalasHorariosClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Bloqueio de horário adicionado na sala ${salaAtual.codigo} (${restDia} ${restInicio}-${restFim}).`,
+          msg: `Bloqueio adicionado na sala ${salaAtual.codigo}.`,
         });
         setRestMotivo("");
+        setMostrarNovaRestricao(false);
         router.refresh();
       }
     });
@@ -171,400 +173,302 @@ export default function SalasHorariosClient({
     setFeedback(null);
     startTransition(async () => {
       await removerRestricaoSalaAction(id);
-      setFeedback({ tipo: "ok", msg: "Restrição de horário removida." });
+      setFeedback({ tipo: "ok", msg: "Bloqueio removido." });
       router.refresh();
     });
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border text-xs font-normal flex items-center justify-between ${
+          className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center justify-between ${
             feedback.tipo === "ok"
-              ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-              : "bg-red-50 border-red-300 text-red-800"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-red-50 border-red-200 text-red-800"
           }`}
         >
           <span>{feedback.msg}</span>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-medium px-2"
+            className="text-slate-500 hover:text-slate-800 px-1.5 cursor-pointer"
           >
             ✕
           </button>
         </div>
       )}
 
-      {/* Seção Superior: Configuração de Turnos e Faixas de Horário */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="px-2.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium text-[10px] uppercase">
-              Turno Manhã
-            </span>
-            <span className="text-xs font-normal text-slate-600">
-              Segunda a Sexta
-            </span>
-          </div>
-          <h3 className="text-sm font-medium text-slate-900">
-            07:30 às 10:50 (4 Blocos de 50 min)
-          </h3>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {slotsManha.map((s) => (
-              <span
-                key={s.inicio}
-                className="px-2 py-1 rounded-md bg-slate-100 text-slate-700 font-normal text-[11px]"
-              >
-                {s.inicio} - {s.fim}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-medium text-[10px] uppercase">
-              Turno Noite
-            </span>
-            <span className="text-xs font-normal text-slate-600">
-              Segunda a Sexta
-            </span>
-          </div>
-          <h3 className="text-sm font-medium text-slate-900">
-            18:30 às 21:50 (4 Blocos de 50 min)
-          </h3>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {slotsNoite.map((s) => (
-              <span
-                key={s.inicio}
-                className="px-2 py-1 rounded-md bg-slate-100 text-slate-700 font-normal text-[11px]"
-              >
-                {s.inicio} - {s.fim}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-teal-50/70 rounded-2xl border border-teal-200 p-4 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="px-2.5 py-0.5 rounded bg-teal-200 text-teal-900 font-medium text-[10px] uppercase">
-              Sábado • Online / Remoto
-            </span>
-            <span className="text-xs font-normal text-teal-800">
-              Sem Salas Físicas
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-medium text-teal-950">
-              Reservado para Componentes Remotos e EAD
-            </h3>
-            <InfoButton
-              align="right"
-              text="Aos sábados, as atividades remotas e disciplinas online são alocadas sem ocupar salas físicas do campus."
-            />
-          </div>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Coluna Esquerda (4 cols): Cadastrar Sala + Lista de Salas */}
-        <div className="lg:col-span-4 space-y-5">
-          <form
-            onSubmit={handleCriarSala}
-            className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3"
-          >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Coluna Esquerda: Lista enxuta de Salas */}
+        <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+          <div className="flex items-center justify-between">
             <h2 className="text-sm font-medium text-slate-900">
-              + Cadastrar Nova Sala Física
+              Salas ({salas.length})
             </h2>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Código da Sala
-                </label>
+            <button
+              type="button"
+              onClick={() => setMostrarNovaSala((v) => !v)}
+              className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium cursor-pointer"
+            >
+              {mostrarNovaSala ? "Fechar" : "+ Nova"}
+            </button>
+          </div>
+
+          {mostrarNovaSala && (
+            <form
+              onSubmit={handleCriarSala}
+              className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5"
+            >
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
                   required
-                  placeholder="Ex: A201"
+                  placeholder="Código (A201)"
                   value={codigo}
                   onChange={(e) => setCodigo(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal uppercase"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs uppercase"
                 />
-              </div>
-              <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Capacidade Máxima
-                </label>
                 <input
                   type="number"
                   required
                   min={5}
                   max={300}
+                  placeholder="Capacidade"
                   value={capacidade}
                   onChange={(e) => setCapacidade(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Bloco / Prédio
-                </label>
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
                   required
+                  placeholder="Bloco"
                   value={bloco}
                   onChange={(e) => setBloco(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                 />
-              </div>
-              <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Andar
-                </label>
                 <input
                   type="text"
                   required
+                  placeholder="Andar"
                   value={andar}
                   onChange={(e) => setAndar(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                 />
               </div>
-            </div>
 
-            <label className="flex items-center gap-2 text-xs font-normal text-slate-700 pt-1 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={emManutencao}
-                onChange={(e) => setEmManutencao(e.target.checked)}
-                className="rounded border-slate-300"
-              />
-              Cadastrar inicialmente em manutenção
-            </label>
+              <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={emManutencao}
+                  onChange={(e) => setEmManutencao(e.target.checked)}
+                />
+                Em manutenção
+              </label>
 
-            <button
-              type="submit"
-              disabled={isPending}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors"
-            >
-              Cadastrar Sala Física
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={isPending}
+                className="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
+              >
+                Salvar Sala
+              </button>
+            </form>
+          )}
 
-          {/* Lista de Salas */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-            <h3 className="text-sm font-medium text-slate-900">
-              Salas do Campus ({salas.length})
-            </h3>
-            <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-              {salas.map((s) => {
-                const selecionada = s.id === salaAtual?.id;
-                return (
-                  <div
-                    key={s.id}
-                    onClick={() => setSalaSelecionadaId(s.id)}
-                    className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                      selecionada
-                        ? "bg-blue-50/90 border-blue-400 ring-2 ring-blue-500/20"
-                        : "bg-white border-slate-200 hover:border-slate-300"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded bg-slate-800 text-white font-medium text-xs">
-                          Sala {s.codigo}
-                        </span>
-                        {s.emManutencao ? (
-                          <span className="px-2 py-0.5 rounded bg-red-100 text-red-800 font-medium text-[10px] uppercase">
-                            Em Manutenção
-                          </span>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium text-[10px] uppercase">
-                            Disponível
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs font-medium text-slate-700">
-                        {s.capacidade} lug.
+          <div className="space-y-1.5 max-h-[520px] overflow-y-auto pr-0.5">
+            {salas.map((s) => {
+              const selecionada = s.id === salaAtual?.id;
+              return (
+                <div
+                  key={s.id}
+                  onClick={() => setSalaSelecionadaId(s.id)}
+                  className={`px-3 py-2.5 rounded-lg border cursor-pointer transition-colors ${
+                    selecionada
+                      ? "bg-blue-50/80 border-blue-400"
+                      : "bg-white border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-xs text-slate-900">
+                        Sala {s.codigo}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                          s.emManutencao
+                            ? "bg-red-50 text-red-700"
+                            : "bg-emerald-50 text-emerald-700"
+                        }`}
+                      >
+                        {s.emManutencao ? "Manutenção" : "Ativa"}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between mt-1.5 text-[11px] text-slate-500">
-                      <span>
-                        {s.bloco} • {s.andar}
-                      </span>
-                      <span>
-                        {s.alocacoes.length} aula(s) •{" "}
-                        {s.disponibilidades.length} restrição(ões)
-                      </span>
-                    </div>
+                    <span className="text-[11px] text-slate-500">
+                      {s.capacidade} lug.
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">
+                    {s.bloco} • {s.alocacoes.length} aula(s)
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Coluna Direita (8 cols): Detalhes da Sala, Status de Manutenção, Restrições de Horário e Ocupação */}
-        <div className="lg:col-span-8 space-y-5">
+        {/* Coluna Direita: Detalhes da Sala */}
+        <div className="lg:col-span-8 space-y-4">
           {salaAtual ? (
             <>
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <span className="px-3 py-1 rounded-lg bg-slate-800 text-white font-medium text-sm">
-                      Sala {salaAtual.codigo}
-                    </span>
-                    <h2 className="text-lg font-medium text-slate-900">
-                      {salaAtual.bloco} • {salaAtual.andar} (Capacidade:{" "}
-                      {salaAtual.capacidade} lugares)
-                    </h2>
-                    <InfoButton text="Gerencie bloqueios por horário, status de manutenção e visualize todas as turmas alocadas nesta sala." />
+              <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-md bg-slate-900 text-white font-medium text-xs">
+                        Sala {salaAtual.codigo}
+                      </span>
+                      <h2 className="text-sm font-semibold text-slate-900">
+                        {salaAtual.bloco} • {salaAtual.andar}
+                      </h2>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Capacidade: {salaAtual.capacidade} lugares
+                    </p>
                   </div>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => handleAlternarManutencao(salaAtual)}
-                    className={`px-3.5 py-2 rounded-xl font-medium text-xs transition-colors ${
-                      salaAtual.emManutencao
-                        ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                        : "bg-amber-500 hover:bg-amber-600 text-white"
-                    }`}
-                  >
-                    {salaAtual.emManutencao
-                      ? "✓ Liberar Sala da Manutenção"
-                      : "⚠ Colocar em Manutenção"}
-                  </button>
-
-                  <Link
-                    href={`/grade?modo=sala&sala=${salaAtual.id}`}
-                    className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
-                  >
-                    Ver Grade da Sala →
-                  </Link>
-
-                  {salaAtual.alocacoes.length === 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleExcluirSala(salaAtual)}
-                      className="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-medium text-xs"
+                      onClick={() => setMostrarNovaRestricao((v) => !v)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs cursor-pointer"
                     >
-                      Excluir
+                      {mostrarNovaRestricao ? "Fechar" : "+ Bloquear Horário"}
                     </button>
-                  )}
-                </div>
-              </div>
 
-              {/* Bloqueios de Horário da Sala (DisponibilidadeSala - RN12) */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-medium text-slate-900">
-                    Janelas de Indisponibilidade / Restrições de Horário
-                  </h3>
-                  <InfoButton text="Caso a sala esteja reservada para limpeza técnica, evento ou manutenção em determinado dia/horário, adicione a restrição abaixo para bloquear alocações nesse intervalo." />
-                </div>
-
-                <form
-                  onSubmit={handleAdicionarRestricao}
-                  className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200"
-                >
-                  <div className="sm:col-span-3">
-                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                      Dia da Semana
-                    </label>
-                    <select
-                      value={restDia}
-                      onChange={(e) =>
-                        setRestDia(e.target.value as typeof restDia)
-                      }
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-normal"
-                    >
-                      <option value="SEGUNDA">Segunda-feira</option>
-                      <option value="TERCA">Terça-feira</option>
-                      <option value="QUARTA">Quarta-feira</option>
-                      <option value="QUINTA">Quinta-feira</option>
-                      <option value="SEXTA">Sexta-feira</option>
-                    </select>
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                      Início
-                    </label>
-                    <input
-                      type="text"
-                      value={restInicio}
-                      onChange={(e) => setRestInicio(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-normal"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                      Fim
-                    </label>
-                    <input
-                      type="text"
-                      value={restFim}
-                      onChange={(e) => setRestFim(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-normal"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-3">
-                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                      Motivo da Indisponibilidade
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Ex: Manutenção Lab"
-                      value={restMotivo}
-                      onChange={(e) => setRestMotivo(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-normal"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
                     <button
-                      type="submit"
+                      type="button"
                       disabled={isPending}
-                      className="w-full py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs"
+                      onClick={() => handleAlternarManutencao(salaAtual)}
+                      className={`px-3 py-1.5 rounded-lg font-medium text-xs cursor-pointer ${
+                        salaAtual.emManutencao
+                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                          : "bg-amber-500 hover:bg-amber-600 text-white"
+                      }`}
                     >
-                      + Bloquear
+                      {salaAtual.emManutencao ? "Liberar Sala" : "Manutenção"}
                     </button>
-                  </div>
-                </form>
 
-                {salaAtual.disponibilidades.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">
-                    Nenhuma restrição de horário cadastrada para a Sala{" "}
-                    {salaAtual.codigo}.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
+                    <Link
+                      href={`/grade?modo=sala&sala=${salaAtual.id}`}
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
+                    >
+                      Ver Grade →
+                    </Link>
+
+                    {salaAtual.alocacoes.length === 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleExcluirSala(salaAtual)}
+                        className="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-medium text-xs cursor-pointer"
+                      >
+                        Excluir
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {mostrarNovaRestricao && (
+                  <form
+                    onSubmit={handleAdicionarRestricao}
+                    className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end"
+                  >
+                    <div className="sm:col-span-3">
+                      <label className="block text-[11px] text-slate-500 mb-1">
+                        Dia
+                      </label>
+                      <select
+                        value={restDia}
+                        onChange={(e) =>
+                          setRestDia(e.target.value as typeof restDia)
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                      >
+                        <option value="SEGUNDA">Segunda</option>
+                        <option value="TERCA">Terça</option>
+                        <option value="QUARTA">Quarta</option>
+                        <option value="QUINTA">Quinta</option>
+                        <option value="SEXTA">Sexta</option>
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] text-slate-500 mb-1">
+                        Início
+                      </label>
+                      <input
+                        type="text"
+                        value={restInicio}
+                        onChange={(e) => setRestInicio(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] text-slate-500 mb-1">
+                        Fim
+                      </label>
+                      <input
+                        type="text"
+                        value={restFim}
+                        onChange={(e) => setRestFim(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <label className="block text-[11px] text-slate-500 mb-1">
+                        Motivo
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ex: Limpeza"
+                        value={restMotivo}
+                        onChange={(e) => setRestMotivo(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="w-full py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer"
+                      >
+                        Bloquear
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {salaAtual.disponibilidades.length > 0 && (
+                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                    <span className="text-[11px] font-medium text-slate-500">
+                      Bloqueios ativos:
+                    </span>
                     {salaAtual.disponibilidades.map((d) => (
                       <div
                         key={d.id}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs"
+                        className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs"
                       >
-                        <div>
-                          <span className="font-medium text-amber-900 mr-2">
-                            {d.diaSemana} ({d.horaInicio} - {d.horaFim})
-                          </span>
-                          <span className="text-amber-800 font-normal">
-                            {d.motivo ?? "Indisponível"}
-                          </span>
-                        </div>
+                        <span className="text-amber-900">
+                          <strong>{d.diaSemana}</strong> ({d.horaInicio}–
+                          {d.horaFim}) • {d.motivo ?? "Indisponível"}
+                        </span>
                         <button
                           type="button"
                           onClick={() => handleRemoverRestricao(d.id)}
-                          className="text-red-700 hover:underline font-normal text-[11px]"
+                          className="text-red-700 hover:underline text-[11px] cursor-pointer"
                         >
-                          Remover Bloqueio
+                          Remover
                         </button>
                       </div>
                     ))}
@@ -572,35 +476,34 @@ export default function SalasHorariosClient({
                 )}
               </div>
 
-              {/* Aulas Alocadas nesta Sala */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                <div className="p-4 border-b border-slate-200">
-                  <h3 className="text-sm font-medium text-slate-900">
-                    Aulas Atualmente Alocadas na Sala {salaAtual.codigo} (
-                    {salaAtual.alocacoes.length})
+              {/* Aulas Alocadas */}
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-200">
+                  <h3 className="text-xs font-medium text-slate-700">
+                    Aulas Alocadas ({salaAtual.alocacoes.length})
                   </h3>
                 </div>
                 {salaAtual.alocacoes.length === 0 ? (
                   <div className="p-6 text-center text-xs text-slate-400">
-                    Nenhuma aula alocada nesta sala na proposta atual.
+                    Nenhuma aula alocada nesta sala.
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-200 text-xs">
+                  <div className="divide-y divide-slate-100 text-xs">
                     {salaAtual.alocacoes.map((a) => (
                       <div
                         key={a.id}
-                        className="p-3.5 flex items-center justify-between hover:bg-slate-50"
+                        className="px-4 py-2.5 flex items-center justify-between hover:bg-slate-50/70"
                       >
                         <div>
                           <span className="font-medium text-blue-700 mr-2">
-                            [{a.componente.oferta.turma.codigo}]
+                            {a.componente.oferta.turma.codigo}
                           </span>
-                          <span className="font-normal text-slate-900">
+                          <span className="text-slate-900">
                             {a.componente.oferta.disciplina.nome}
                           </span>
                         </div>
-                        <div className="font-normal text-slate-700">
-                          {a.diaSemana} • {a.horaInicio} às {a.horaFim}
+                        <div className="text-slate-500">
+                          {a.diaSemana.slice(0, 3)} • {a.horaInicio}–{a.horaFim}
                         </div>
                       </div>
                     ))}

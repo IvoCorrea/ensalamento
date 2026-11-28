@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import InfoButton from "@/components/ui/InfoButton";
 import { atualizarStatusPropostaAction } from "@/app/actions/grade-actions";
 
 interface PropostaItem {
@@ -84,12 +83,12 @@ export default function ValidacaoPropostaClient({
       if (!res.sucesso) {
         setFeedback({
           tipo: "erro",
-          msg: res.erro || "Não foi possível alterar o status da proposta.",
+          msg: res.erro || "Não foi possível alterar o status.",
         });
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Status da proposta "${propostaAtual.nome}" atualizado para ${novoStatus}!`,
+          msg: `Status atualizado para ${novoStatus}.`,
         });
         router.refresh();
       }
@@ -98,195 +97,127 @@ export default function ValidacaoPropostaClient({
 
   if (!propostaAtual || !validacao) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-        Nenhuma proposta de grade encontrada para validação.
+      <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+        Nenhuma proposta encontrada.
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border text-xs font-normal flex items-center justify-between ${
+          className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center justify-between ${
             feedback.tipo === "ok"
-              ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-              : "bg-red-50 border-red-300 text-red-800"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-red-50 border-red-200 text-red-800"
           }`}
         >
           <span>{feedback.msg}</span>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-medium px-2"
+            className="text-slate-500 hover:text-slate-800 px-1.5 cursor-pointer"
           >
             ✕
           </button>
         </div>
       )}
 
-      {/* Barra de Seleção de Proposta e Workflow de Aprovação (RF14 / RN14) */}
-      <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div>
-            <label className="block text-[10px] font-medium uppercase tracking-wider text-slate-400 mb-1">
-              Proposta Auditada
-            </label>
-            <select
-              value={propostaAtual.id}
-              onChange={(e) =>
-                router.push(`/validacao?proposta=${e.target.value}`)
-              }
-              className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-normal text-slate-900"
-            >
-              {propostas.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nome} [{p.status}]
-                </option>
-              ))}
-            </select>
-          </div>
+      {/* Seleção e Aprovação em linha única */}
+      <section className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            value={propostaAtual.id}
+            onChange={(e) =>
+              router.push(`/validacao?proposta=${e.target.value}`)
+            }
+            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900"
+          >
+            {propostas.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.nome} [{p.status}]
+              </option>
+            ))}
+          </select>
 
-          <div className="pt-4">
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium uppercase ${
-                propostaAtual.status === "CONFIRMADA"
-                  ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                  : propostaAtual.status === "EM_ANALISE"
-                  ? "bg-amber-100 text-amber-800 border border-amber-300"
-                  : "bg-slate-100 text-slate-700 border border-slate-300"
-              }`}
-            >
-              Workflow: {propostaAtual.status}
-            </span>
-          </div>
+          <Link
+            href={`/grade?proposta=${propostaAtual.id}`}
+            className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs"
+          >
+            Ver na Grade →
+          </Link>
         </div>
 
-        {/* Botões de Transição de Status (RF14) */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={isPending || propostaAtual.status === "RASCUNHO"}
             onClick={() => handleAlterarStatus("RASCUNHO")}
-            className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-medium text-xs"
+            className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 font-medium text-xs cursor-pointer"
           >
-            Voltar p/ Rascunho
+            Rascunho
           </button>
           <button
             type="button"
             disabled={isPending || propostaAtual.status === "EM_ANALISE"}
             onClick={() => handleAlterarStatus("EM_ANALISE")}
-            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-medium text-xs"
+            className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white font-medium text-xs cursor-pointer"
           >
-            Enviar p/ Em Análise
+            Em Análise
           </button>
           <button
             type="button"
             disabled={isPending || propostaAtual.status === "CONFIRMADA"}
             onClick={() => handleAlterarStatus("CONFIRMADA")}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium text-xs shadow-2xs"
+            className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-medium text-xs cursor-pointer"
           >
-            ✓ Confirmar e Oficializar Proposta
+            Confirmar Grade
           </button>
         </div>
       </section>
 
-      {/* Banner de Diagnóstico Geral */}
-      <section
-        className={`rounded-2xl border p-6 shadow-xs ${
-          validacao.statusValidacao === "VALIDA_COMPLETA"
-            ? "bg-emerald-50/90 border-emerald-300 text-emerald-950"
-            : validacao.statusValidacao === "VALIDA_PARCIAL"
-            ? "bg-amber-50/90 border-amber-300 text-amber-950"
-            : "bg-red-50/90 border-red-300 text-red-950"
-        }`}
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <span className="text-[11px] font-medium uppercase tracking-widest opacity-75">
-              Resultado da Auditoria da Grade
-            </span>
-            <div className="flex items-center gap-2 mt-1">
-              <h2 className="text-xl font-semibold">
-                {validacao.statusValidacao === "VALIDA_COMPLETA" &&
-                  "✓ Proposta Válida e Completa"}
-                {validacao.statusValidacao === "VALIDA_PARCIAL" &&
-                  "⚠ Proposta Válida Parcialmente (Sem Conflitos, mas Incompleta)"}
-                {validacao.statusValidacao === "COM_CONFLITOS" &&
-                  "✕ Proposta com Conflitos Detectados"}
-              </h2>
-              <InfoButton
-                text={
-                  validacao.statusValidacao === "VALIDA_COMPLETA"
-                    ? "Todas as atividades do semestre estão alocadas e nenhuma restrição de espaço ou horário foi violada. A proposta está pronta para confirmação oficial."
-                    : validacao.statusValidacao === "VALIDA_PARCIAL"
-                    ? `Não há conflito de salas ou horários nas ${validacao.totalAlocacoes} aulas alocadas, porém ainda existem ${validacao.componentesPendentes} atividade(s) aguardando horário/sala.`
-                    : `Foram detectadas ${validacao.totalConflitos} sobreposição(ões) ou restrição(ões) não atendidas (choque de sala, choque de turma ou capacidade insuficiente). Corrija os conflitos antes de oficializar a grade.`
-                }
-              />
-            </div>
+      {/* Resumo enxuto de auditoria */}
+      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+          <span className="text-xs text-slate-500">Total</span>
+          <div className="text-xl font-semibold text-slate-900 mt-0.5">
+            {validacao.totalComponentesSemestre}
           </div>
-
-          <Link
-            href={`/grade?proposta=${propostaAtual.id}`}
-            className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs shrink-0"
-          >
-            Ir para Grade e Ajustar →
-          </Link>
         </div>
-
-        {/* Métricas de Auditoria */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-black/10">
-          <div className="bg-white/80 p-3.5 rounded-xl">
-            <span className="text-[10px] font-medium uppercase text-slate-500">
-              Total de Componentes
-            </span>
-            <div className="text-xl font-semibold text-slate-900">
-              {validacao.totalComponentesSemestre}
-            </div>
+        <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+          <span className="text-xs text-slate-500">Alocados</span>
+          <div className="text-xl font-semibold text-emerald-700 mt-0.5">
+            {validacao.totalAlocacoes}
           </div>
-          <div className="bg-white/80 p-3.5 rounded-xl">
-            <span className="text-[10px] font-medium uppercase text-slate-500">
-              Alocados na Grade
-            </span>
-            <div className="text-xl font-semibold text-emerald-700">
-              {validacao.totalAlocacoes}
-            </div>
+        </div>
+        <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+          <span className="text-xs text-slate-500">Pendentes</span>
+          <div className="text-xl font-semibold text-amber-600 mt-0.5">
+            {validacao.componentesPendentes}
           </div>
-          <div className="bg-white/80 p-3.5 rounded-xl">
-            <span className="text-[10px] font-medium uppercase text-slate-500">
-              Pendentes
-            </span>
-            <div className="text-xl font-semibold text-amber-700">
-              {validacao.componentesPendentes}
-            </div>
-          </div>
-          <div className="bg-white/80 p-3.5 rounded-xl">
-            <span className="text-[10px] font-medium uppercase text-slate-500">
-              Conflitos
-            </span>
-            <div className="text-xl font-semibold text-red-700">
-              {validacao.totalConflitos}
-            </div>
+        </div>
+        <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+          <span className="text-xs text-slate-500">Conflitos</span>
+          <div
+            className={`text-xl font-semibold mt-0.5 ${
+              validacao.totalConflitos > 0 ? "text-red-600" : "text-emerald-700"
+            }`}
+          >
+            {validacao.totalConflitos}
           </div>
         </div>
       </section>
 
-      {/* Grid de Auditoria: Conflitos Detectados + Atividades Não Alocadas */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* Lista de Conflitos */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <h3 className="text-sm font-medium text-slate-900">
-                1. Relatório de Conflitos de Horários e Salas
-              </h3>
-              <InfoButton text="Verificação de sobreposições de sala, choque de horários de turmas e capacidade física." />
-            </div>
+      {/* Conflitos e Pendências lado a lado */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h2 className="text-sm font-medium text-slate-900">Conflitos</h2>
             <span
-              className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                 validacao.conflitos.length === 0
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-red-100 text-red-800"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-red-50 text-red-700"
               }`}
             >
               {validacao.conflitos.length}
@@ -294,49 +225,31 @@ export default function ValidacaoPropostaClient({
           </div>
 
           {validacao.conflitos.length === 0 ? (
-            <div className="p-8 text-center space-y-1">
-              <div className="text-sm font-medium text-emerald-700">
-                ✓ Zero conflitos detectados!
-              </div>
-              <p className="text-xs text-slate-500">
-                Nenhuma sobreposição de sala, choque de horário de turma ou violação de capacidade física.
-              </p>
+            <div className="p-6 text-center text-xs text-slate-500">
+              Nenhum conflito de sala ou horário.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-slate-100">
               {validacao.conflitos.map((c, idx) => (
-                <div key={idx} className="p-4 bg-red-50/40 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded bg-red-100 text-red-800 font-medium text-[10px] uppercase">
-                      {c.tipo}
-                    </span>
-                    <span className="text-[10px] font-medium text-red-600 uppercase">
-                      Conflito Impeditivo
-                    </span>
-                  </div>
-                  <p className="text-xs font-normal text-slate-900 leading-relaxed">
-                    {c.mensagem}
-                  </p>
+                <div key={idx} className="p-3.5 space-y-1">
+                  <span className="inline-block px-1.5 py-0.5 rounded bg-red-50 text-red-700 font-medium text-[10px] uppercase">
+                    {c.tipo}
+                  </span>
+                  <p className="text-xs text-slate-800">{c.mensagem}</p>
                 </div>
               ))}
             </div>
           )}
         </section>
 
-        {/* Lista de Atividades Não Alocadas */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <h3 className="text-sm font-medium text-slate-900">
-                2. Atividades Não Alocadas e Diagnóstico
-              </h3>
-              <InfoButton text="Lista de disciplinas com componentes pendentes de alocação no semestre e diagnóstico automático de salas disponíveis." />
-            </div>
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h2 className="text-sm font-medium text-slate-900">Pendências</h2>
             <span
-              className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                 componentesNaoAlocados.length === 0
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-amber-100 text-amber-800"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-amber-50 text-amber-700"
               }`}
             >
               {componentesNaoAlocados.length}
@@ -344,52 +257,44 @@ export default function ValidacaoPropostaClient({
           </div>
 
           {componentesNaoAlocados.length === 0 ? (
-            <div className="p-8 text-center space-y-1">
-              <div className="text-sm font-medium text-emerald-700">
-                ✓ 100% das atividades ofertadas foram alocadas!
-              </div>
-              <p className="text-xs text-slate-500">
-                Todas as disciplinas presenciais, híbridas e remotas possuem horário definido na proposta.
-              </p>
+            <div className="p-6 text-center text-xs text-slate-500">
+              Todas as disciplinas estão alocadas.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-slate-100">
               {componentesNaoAlocados.map((comp) => {
                 const salasCapazes =
                   totalSalasCapazesPorTurma[comp.oferta.turma.codigo] ?? 0;
-                const motivoDiagnostico = !comp.requerSalaFisica
-                  ? "Atividade remota ou online aguardando alocação automática ou definição de horário no sábado."
+                const diag = !comp.requerSalaFisica
+                  ? "Remoto / Sábado"
                   : salasCapazes === 0
-                  ? `Impedimento de capacidade: a turma possui ${comp.oferta.turma.qtdAlunos} alunos, mas nenhuma sala ativa comporta essa quantidade.`
-                  : `Oferta pendente de alocação (${salasCapazes} sala(s) ativa(s) comportam os ${comp.oferta.turma.qtdAlunos} alunos).`;
+                  ? `Sem sala para ${comp.oferta.turma.qtdAlunos} alunos`
+                  : `${salasCapazes} sala(s) compatível(is)`;
 
                 return (
-                  <div key={comp.id} className="p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-[10px]">
+                  <div
+                    key={comp.id}
+                    className="px-4 py-3 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate">
+                        <span className="font-semibold text-slate-900 mr-1.5">
                           {comp.oferta.turma.codigo}
                         </span>
-                        <span className="font-normal text-xs text-slate-900">
+                        <span className="text-slate-800">
                           {comp.oferta.disciplina.nome}
                         </span>
                       </div>
-                      <Link
-                        href={`/grade?proposta=${propostaAtual.id}&turma=${comp.oferta.turma.codigo}`}
-                        className="text-[11px] font-medium text-blue-600 hover:underline"
-                      >
-                        Alocar na Grade →
-                      </Link>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {comp.tipo} ({comp.blocosSemanais} aulas) • {diag}
+                      </div>
                     </div>
-                    <div className="text-[11px] text-slate-600">
-                      Modalidade: <span className="font-medium text-slate-800">{comp.oferta.modalidade}</span> •
-                      Componente: <span className="font-medium text-slate-800">{comp.tipo}</span> (
-                      {comp.blocosSemanais} blocos) • Alunos:{" "}
-                      <span className="font-medium text-slate-800">{comp.oferta.turma.qtdAlunos}</span>
-                    </div>
-                    <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-normal text-amber-900">
-                      <span className="font-medium">Diagnóstico:</span> {motivoDiagnostico}
-                    </div>
+                    <Link
+                      href={`/grade?proposta=${propostaAtual.id}&turma=${comp.oferta.turma.codigo}`}
+                      className="text-blue-600 hover:underline font-medium shrink-0"
+                    >
+                      Alocar →
+                    </Link>
                   </div>
                 );
               })}

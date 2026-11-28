@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import InfoButton from "@/components/ui/InfoButton";
 import {
   criarTurmaAction,
   atualizarTurmaAction,
@@ -80,30 +79,12 @@ interface TurmaCompleta {
 }
 
 const MODALIDADES = [
-  {
-    value: "PRESENCIAL",
-    label: "Presencial (100% em Sala Física Seg-Sex)",
-  },
-  {
-    value: "HIBRIDA",
-    label: "Híbrida (Parte Presencial em Sala + Parte Remota/Sábado)",
-  },
-  {
-    value: "DOL",
-    label: "DOL - Disciplina On-Line (100% Remota / Sábado sem sala)",
-  },
-  {
-    value: "EAD",
-    label: "EAD - Educação a Distância (Sem sala física)",
-  },
-  {
-    value: "UBIQUA",
-    label: "Ubíqua (Flexível / Remota)",
-  },
-  {
-    value: "NOTAVEL_MESTRE",
-    label: "Notável Mestre",
-  },
+  { value: "PRESENCIAL", label: "Presencial" },
+  { value: "HIBRIDA", label: "Híbrida (Sala + Sábado)" },
+  { value: "DOL", label: "DOL (On-line)" },
+  { value: "EAD", label: "EAD" },
+  { value: "UBIQUA", label: "Ubíqua" },
+  { value: "NOTAVEL_MESTRE", label: "Notável Mestre" },
 ] as const;
 
 export default function TurmasOfertasClient({
@@ -133,14 +114,19 @@ export default function TurmasOfertasClient({
     msg: string;
   } | null>(null);
 
-  // Form Nova Turma (RF05)
+  // Toggles de formulários sob demanda
+  const [mostrarNovaTurma, setMostrarNovaTurma] = useState(false);
+  const [mostrarEditarTurma, setMostrarEditarTurma] = useState(false);
+  const [mostrarNovaOferta, setMostrarNovaOferta] = useState(false);
+
+  // Form Nova Turma
   const [novoCodigoTurma, setNovoCodigoTurma] = useState("");
   const [novoCursoId, setNovoCursoId] = useState(cursos[0]?.id ?? "");
   const [novoPeriodoCurricularId, setNovoPeriodoCurricularId] = useState("");
   const [novoTurno, setNovoTurno] = useState<"MANHA" | "NOITE">("NOITE");
   const [novaQtdAlunos, setNovaQtdAlunos] = useState(40);
 
-  // Form Nova Oferta (RF06)
+  // Form Nova Oferta
   const [ofertaDiscId, setOfertaDiscId] = useState("");
   const [ofertaModalidade, setOfertaModalidade] = useState<
     "PRESENCIAL" | "HIBRIDA" | "DOL" | "EAD" | "UBIQUA" | "NOTAVEL_MESTRE"
@@ -148,7 +134,6 @@ export default function TurmasOfertasClient({
   const [blocosPresenciais, setBlocosPresenciais] = useState(2);
   const [blocosRemotos, setBlocosRemotos] = useState(2);
 
-  // Edição rápida de alunos/turno da turma selecionada
   const turmaAtual =
     turmas.find((t) => t.id === turmaSelecionadaId) ?? turmas[0] ?? null;
 
@@ -163,6 +148,7 @@ export default function TurmasOfertasClient({
     setTurmaSelecionadaId(t.id);
     setEditQtdAlunos(t.qtdAlunos);
     setEditTurno(t.turno);
+    setMostrarEditarTurma(false);
   };
 
   const cursoFormSelecionado = cursos.find((c) => c.id === novoCursoId);
@@ -189,9 +175,10 @@ export default function TurmasOfertasClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Turma ${novoCodigoTurma.toUpperCase()} criada com sucesso!`,
+          msg: `Turma ${novoCodigoTurma.toUpperCase()} criada.`,
         });
         setNovoCodigoTurma("");
+        setMostrarNovaTurma(false);
         if (res.turmaId) setTurmaSelecionadaId(res.turmaId);
         router.refresh();
       }
@@ -215,8 +202,9 @@ export default function TurmasOfertasClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Turma ${turmaAtual.codigo} atualizada (${editQtdAlunos} alunos • Turno ${editTurno}).`,
+          msg: `Turma ${turmaAtual.codigo} atualizada.`,
         });
+        setMostrarEditarTurma(false);
         router.refresh();
       }
     });
@@ -233,6 +221,7 @@ export default function TurmasOfertasClient({
         });
       } else {
         setFeedback({ tipo: "ok", msg: `Turma ${codigo} removida.` });
+        setMostrarEditarTurma(false);
         router.refresh();
       }
     });
@@ -246,12 +235,12 @@ export default function TurmasOfertasClient({
       if (!res.sucesso) {
         setFeedback({
           tipo: "erro",
-          msg: res.erro || "Erro ao importar disciplinas da matriz.",
+          msg: res.erro || "Erro ao importar disciplinas.",
         });
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `${res.criadas} disciplina(s) importada(s) automaticamente da matriz curricular para ${turmaAtual.codigo}!`,
+          msg: `${res.criadas} disciplina(s) importada(s) da matriz.`,
         });
         router.refresh();
       }
@@ -278,9 +267,10 @@ export default function TurmasOfertasClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Disciplina ofertada na modalidade ${ofertaModalidade} para a turma ${turmaAtual.codigo}!`,
+          msg: "Disciplina adicionada à turma.",
         });
         setOfertaDiscId("");
+        setMostrarNovaOferta(false);
         router.refresh();
       }
     });
@@ -291,84 +281,91 @@ export default function TurmasOfertasClient({
     startTransition(async () => {
       const res = await excluirOfertaDisciplinaAction(ofertaId);
       if (res.sucesso) {
-        setFeedback({ tipo: "ok", msg: "Oferta removida da turma." });
+        setFeedback({ tipo: "ok", msg: "Oferta removida." });
         router.refresh();
       }
     });
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between ${
+          className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center justify-between ${
             feedback.tipo === "ok"
-              ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-              : "bg-red-50 border-red-300 text-red-800"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-red-50 border-red-200 text-red-800"
           }`}
         >
           <span>{feedback.msg}</span>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-medium px-2"
+            className="text-slate-500 hover:text-slate-800 px-1.5 cursor-pointer"
           >
             ✕
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Coluna Esquerda (4 cols): Cadastro de Nova Turma + Lista de Todas as Turmas */}
-        <div className="lg:col-span-4 space-y-5">
-          {/* Card: Cadastrar Nova Turma (RF05) */}
-          <form
-            onSubmit={handleCriarTurma}
-            className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-slate-900">
-                + Cadastrar Nova Turma
-              </h2>
-              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium text-[10px]">
-                2026.1
-              </span>
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Coluna Esquerda: Lista de Turmas + botão + Nova */}
+        <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium text-slate-900">
+              Turmas ({turmasFiltradas.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setMostrarNovaTurma((v) => !v)}
+              className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium cursor-pointer"
+            >
+              {mostrarNovaTurma ? "Fechar" : "+ Nova"}
+            </button>
+          </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Código da Turma
-                </label>
+          <div className="flex items-center gap-1">
+            {(["TODOS", "MANHA", "NOITE"] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFiltroTurno(f)}
+                className={`flex-1 py-1 rounded-md text-[11px] font-medium cursor-pointer ${
+                  filtroTurno === f
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {f === "TODOS" ? "Todas" : f === "MANHA" ? "Manhã" : "Noite"}
+              </button>
+            ))}
+          </div>
+
+          {mostrarNovaTurma && (
+            <form
+              onSubmit={handleCriarTurma}
+              className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5"
+            >
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
                   required
-                  placeholder="Ex: CC-8NA"
+                  placeholder="Código (CC-8NA)"
                   value={novoCodigoTurma}
                   onChange={(e) => setNovoCodigoTurma(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal uppercase"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs uppercase"
                 />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Qtd. Estimada Alunos
-                </label>
                 <input
                   type="number"
                   required
                   min={1}
                   max={200}
+                  placeholder="Alunos"
                   value={novaQtdAlunos}
                   onChange={(e) => setNovaQtdAlunos(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                Curso
-              </label>
               <select
                 required
                 value={novoCursoId}
@@ -376,7 +373,7 @@ export default function TurmasOfertasClient({
                   setNovoCursoId(e.target.value);
                   setNovoPeriodoCurricularId("");
                 }}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
               >
                 {cursos.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -384,450 +381,387 @@ export default function TurmasOfertasClient({
                   </option>
                 ))}
               </select>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Período da Matriz
-                </label>
+              <div className="grid grid-cols-2 gap-2">
                 <select
                   value={novoPeriodoCurricularId}
                   onChange={(e) => setNovoPeriodoCurricularId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
                 >
-                  <option value="">Sem vínculo fixo</option>
+                  <option value="">Sem período</option>
                   {periodosDoCursoForm.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.numero}º Período ({p.disciplinas.length} disc.)
+                      {p.numero}º Período
                     </option>
                   ))}
                 </select>
-              </div>
 
-              <div>
-                <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                  Turno
-                </label>
                 <select
                   value={novoTurno}
                   onChange={(e) =>
                     setNovoTurno(e.target.value as "MANHA" | "NOITE")
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
                 >
-                  <option value="MANHA">Manhã (07:30-10:50)</option>
-                  <option value="NOITE">Noite (18:30-21:50)</option>
+                  <option value="MANHA">Manhã</option>
+                  <option value="NOITE">Noite</option>
                 </select>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={isPending}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors shadow-2xs"
-            >
-              {isPending ? "Cadastrando..." : "Criar Turma no Semestre"}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={isPending}
+                className="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
+              >
+                {isPending ? "Salvando..." : "Criar Turma"}
+              </button>
+            </form>
+          )}
 
-          {/* Lista de Turmas Cadastradas */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium text-slate-900">
-                Turmas Cadastradas ({turmasFiltradas.length})
-              </h3>
-              <div className="flex items-center gap-1">
-                {(["TODOS", "MANHA", "NOITE"] as const).map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setFiltroTurno(f)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                      filtroTurno === f
-                        ? "bg-slate-900 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
-              {turmasFiltradas.map((t) => {
-                const selecionada = t.id === turmaAtual?.id;
-                return (
-                  <div
-                    key={t.id}
-                    onClick={() => handleSelecionarTurma(t)}
-                    className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                      selecionada
-                        ? "bg-blue-50/90 border-blue-400 ring-2 ring-blue-500/20"
-                        : "bg-white border-slate-200 hover:border-slate-300"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-medium text-xs">
-                          {t.codigo}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                            t.turno === "MANHA"
-                              ? "bg-amber-100 text-amber-800"
-                              : "bg-indigo-100 text-indigo-800"
-                          }`}
-                        >
-                          {t.turno}
-                        </span>
-                      </div>
-                      <span className="text-xs font-medium text-slate-700">
-                        {t.qtdAlunos} alunos
+          <div className="space-y-1.5 max-h-[520px] overflow-y-auto pr-0.5">
+            {turmasFiltradas.map((t) => {
+              const selecionada = t.id === turmaAtual?.id;
+              return (
+                <div
+                  key={t.id}
+                  onClick={() => handleSelecionarTurma(t)}
+                  className={`px-3 py-2.5 rounded-lg border cursor-pointer transition-colors ${
+                    selecionada
+                      ? "bg-blue-50/80 border-blue-400"
+                      : "bg-white border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-xs text-slate-900">
+                        {t.codigo}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                          t.turno === "MANHA"
+                            ? "bg-amber-50 text-amber-800"
+                            : "bg-indigo-50 text-indigo-800"
+                        }`}
+                      >
+                        {t.turno === "MANHA" ? "Manhã" : "Noite"}
                       </span>
                     </div>
-
-                    <div className="mt-1.5 text-xs font-normal text-slate-800">
-                      {t.curso.nome}
-                    </div>
-                    <div className="flex items-center justify-between mt-1 text-[11px] text-slate-500">
-                      <span>
-                        {t.periodoCurricular
-                          ? `${t.periodoCurricular.numero}º Período`
-                          : "Período livre"}
-                      </span>
-                      <span className="font-medium text-blue-700">
-                        {t.ofertas.length} disciplina(s) ofertada(s)
-                      </span>
-                    </div>
+                    <span className="text-[11px] text-slate-500">
+                      {t.qtdAlunos} al. • {t.ofertas.length} disc.
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 truncate">
+                    {t.curso.nome}
+                    {t.periodoCurricular
+                      ? ` • ${t.periodoCurricular.numero}º Per.`
+                      : ""}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Coluna Direita (8 cols): Detalhes da Turma Selecionada & Gestão de Ofertas por Modalidade (RF06) */}
-        <div className="lg:col-span-8 space-y-5">
+        {/* Coluna Direita: Turma Selecionada e Ofertas */}
+        <div className="lg:col-span-8 space-y-4">
           {turmaAtual ? (
             <>
-              {/* Cabeçalho e Edição da Turma Selecionada */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-medium text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-md bg-blue-600 text-white font-medium text-xs">
                         {turmaAtual.codigo}
                       </span>
-                      <h2 className="text-lg font-medium text-slate-900">
+                      <h2 className="text-sm font-semibold text-slate-900">
                         {turmaAtual.curso.nome}
                       </h2>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">
+                      {turmaAtual.turno === "MANHA" ? "Manhã" : "Noite"} •{" "}
+                      {turmaAtual.qtdAlunos} alunos
                       {turmaAtual.periodoCurricular
-                        ? `Vinculada ao ${turmaAtual.periodoCurricular.numero}º Período da Matriz (${turmaAtual.periodoCurricular.disciplinas.length} disciplinas previstas na matriz)`
-                        : "Turma sem período curricular fixo vinculado"}
+                        ? ` • ${turmaAtual.periodoCurricular.numero}º Período`
+                        : ""}
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMostrarNovaOferta((v) => !v);
+                        setMostrarEditarTurma(false);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
+                    >
+                      {mostrarNovaOferta ? "Fechar" : "+ Ofertar"}
+                    </button>
+
+                    {turmaAtual.periodoCurricular && (
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={handleImportarDaMatriz}
+                        className="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-medium text-xs cursor-pointer"
+                      >
+                        Importar Matriz
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMostrarEditarTurma((v) => !v);
+                        setMostrarNovaOferta(false);
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs cursor-pointer"
+                    >
+                      Editar
+                    </button>
+
                     <Link
                       href={`/grade?turma=${turmaAtual.codigo}`}
-                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-2xs"
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs"
                     >
-                      Abrir Grade Semanal de {turmaAtual.codigo} →
+                      Ver Grade →
                     </Link>
+                  </div>
+                </div>
+
+                {/* Edição rápida sob demanda */}
+                {mostrarEditarTurma && (
+                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-end justify-between gap-3">
+                    <div className="flex flex-wrap items-end gap-2.5">
+                      <div>
+                        <label className="block text-[11px] text-slate-500 mb-1">
+                          Alunos
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={200}
+                          value={editQtdAlunos}
+                          onChange={(e) =>
+                            setEditQtdAlunos(Number(e.target.value))
+                          }
+                          className="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-500 mb-1">
+                          Turno
+                        </label>
+                        <select
+                          value={editTurno}
+                          onChange={(e) =>
+                            setEditTurno(e.target.value as "MANHA" | "NOITE")
+                          }
+                          className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        >
+                          <option value="MANHA">Manhã</option>
+                          <option value="NOITE">Noite</option>
+                        </select>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={handleSalvarDadosTurma}
+                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
+                      >
+                        Salvar
+                      </button>
+                    </div>
+
                     <button
                       type="button"
                       onClick={() =>
                         handleExcluirTurma(turmaAtual.id, turmaAtual.codigo)
                       }
-                      className="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-medium text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-medium text-xs cursor-pointer"
                     >
                       Excluir Turma
                     </button>
                   </div>
-                </div>
+                )}
 
-                {/* Controles Rápidos: Alterar Qtd Alunos / Turno + Importar Disciplinas da Matriz */}
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div className="flex flex-wrap items-end gap-3">
-                    <div>
-                      <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                        Qtd. Estimada de Alunos
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={200}
-                        value={editQtdAlunos}
-                        onChange={(e) =>
-                          setEditQtdAlunos(Number(e.target.value))
-                        }
-                        className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                        Turno da Turma
+                {/* Formulário de Nova Oferta sob demanda */}
+                {mostrarNovaOferta && (
+                  <form
+                    onSubmit={handleAdicionarOferta}
+                    className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
+                  >
+                    <div className="sm:col-span-5">
+                      <label className="block text-[11px] text-slate-500 mb-1">
+                        Disciplina
                       </label>
                       <select
-                        value={editTurno}
-                        onChange={(e) =>
-                          setEditTurno(e.target.value as "MANHA" | "NOITE")
-                        }
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-normal"
+                        required
+                        value={ofertaDiscId}
+                        onChange={(e) => setOfertaDiscId(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                       >
-                        <option value="MANHA">Manhã (07:30-10:50)</option>
-                        <option value="NOITE">Noite (18:30-21:50)</option>
+                        <option value="">Selecione...</option>
+                        {disciplinas.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            [{d.codigo}] {d.nome}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={handleSalvarDadosTurma}
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs"
-                    >
-                      Salvar Parâmetros
-                    </button>
-                  </div>
+                    <div className="sm:col-span-3">
+                      <label className="block text-[11px] text-slate-500 mb-1">
+                        Modalidade
+                      </label>
+                      <select
+                        value={ofertaModalidade}
+                        onChange={(e) =>
+                          setOfertaModalidade(
+                            e.target.value as typeof ofertaModalidade
+                          )
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                      >
+                        {MODALIDADES.map((m) => (
+                          <option key={m.value} value={m.value}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                  {turmaAtual.periodoCurricular && (
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={handleImportarDaMatriz}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs shadow-2xs"
-                    >
-                      ⚡ Importar Disciplinas Previstas na Matriz
-                    </button>
-                  )}
-                </div>
+                    {(ofertaModalidade === "PRESENCIAL" ||
+                      ofertaModalidade === "NOTAVEL_MESTRE" ||
+                      ofertaModalidade === "HIBRIDA") && (
+                      <div className="sm:col-span-1">
+                        <label className="block text-[10px] text-slate-500 mb-1">
+                          Pres.
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={4}
+                          value={blocosPresenciais}
+                          onChange={(e) =>
+                            setBlocosPresenciais(Number(e.target.value))
+                          }
+                          className="w-full rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs text-center"
+                        />
+                      </div>
+                    )}
+
+                    {(ofertaModalidade === "HIBRIDA" ||
+                      ofertaModalidade === "DOL" ||
+                      ofertaModalidade === "EAD" ||
+                      ofertaModalidade === "UBIQUA") && (
+                      <div className="sm:col-span-1">
+                        <label className="block text-[10px] text-slate-500 mb-1">
+                          Rem.
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={4}
+                          value={blocosRemotos}
+                          onChange={(e) =>
+                            setBlocosRemotos(Number(e.target.value))
+                          }
+                          className="w-full rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs text-center"
+                        />
+                      </div>
+                    )}
+
+                    <div className="sm:col-span-2">
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
+                      >
+                        Adicionar
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
 
-              {/* Formulário: Ofertar Nova Disciplina por Modalidade (RF06 / RN03 / RN08 / RN09) */}
-              <form
-                onSubmit={handleAdicionarOferta}
-                className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4"
-              >
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-medium text-slate-900">
-                    + Adicionar Oferta de Disciplina na Turma {turmaAtual.codigo}
+              {/* Tabela enxuta de ofertas */}
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-200">
+                  <h3 className="text-xs font-medium text-slate-700">
+                    Disciplinas Ofertadas ({turmaAtual.ofertas.length})
                   </h3>
-                  <InfoButton text="Defina a modalidade da oferta no semestre: Presencial (ocupa sala física Seg–Sex), Híbrida (gera componente presencial + componente remoto no Sábado) ou DOL/EAD/Ubíqua (alocada sem sala física)." />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                  <div className="md:col-span-5">
-                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                      Disciplina do Catálogo
-                    </label>
-                    <select
-                      required
-                      value={ofertaDiscId}
-                      onChange={(e) => setOfertaDiscId(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
-                    >
-                      <option value="">Selecione a disciplina...</option>
-                      {disciplinas.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          [{d.codigo}] {d.nome} ({d.cargaHorariaTotal}h)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="md:col-span-4">
-                    <label className="block text-[11px] font-normal text-slate-600 mb-1">
-                      Modalidade no Semestre
-                    </label>
-                    <select
-                      value={ofertaModalidade}
-                      onChange={(e) =>
-                        setOfertaModalidade(
-                          e.target.value as typeof ofertaModalidade
-                        )
-                      }
-                      className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-normal text-slate-800"
-                    >
-                      {MODALIDADES.map((m) => (
-                        <option key={m.value} value={m.value}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {(ofertaModalidade === "PRESENCIAL" ||
-                    ofertaModalidade === "NOTAVEL_MESTRE" ||
-                    ofertaModalidade === "HIBRIDA") && (
-                    <div className="md:col-span-1">
-                      <label className="block text-[10px] font-normal text-slate-600 mb-1">
-                        Blocos Pres.
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={4}
-                        value={blocosPresenciais}
-                        onChange={(e) =>
-                          setBlocosPresenciais(Number(e.target.value))
-                        }
-                        className="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-normal text-center"
-                      />
-                    </div>
-                  )}
-
-                  {(ofertaModalidade === "HIBRIDA" ||
-                    ofertaModalidade === "DOL" ||
-                    ofertaModalidade === "EAD" ||
-                    ofertaModalidade === "UBIQUA") && (
-                    <div className="md:col-span-1">
-                      <label className="block text-[10px] font-normal text-slate-600 mb-1">
-                        Blocos Rem.
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={4}
-                        value={blocosRemotos}
-                        onChange={(e) =>
-                          setBlocosRemotos(Number(e.target.value))
-                        }
-                        className="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-normal text-center"
-                      />
-                    </div>
-                  )}
-
-                  <div className="md:col-span-2">
-                    <button
-                      type="submit"
-                      disabled={isPending}
-                      className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
-                    >
-                      + Ofertar
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              {/* Tabela de Ofertas e Componentes Gerados da Turma */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm font-medium text-slate-900">
-                      Disciplinas Ofertadas em {turmaAtual.codigo} (
-                      {turmaAtual.ofertas.length})
-                    </h3>
-                    <InfoButton text="Cada componente gera uma atividade independente para o motor de ensalamento." />
-                  </div>
                 </div>
 
                 {turmaAtual.ofertas.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-slate-500">
-                    Nenhuma disciplina ofertada nesta turma ainda. Clique em{" "}
-                    <span className="font-medium">&ldquo;Importar Disciplinas Previstas na Matriz&rdquo;</span>{" "}
-                    acima ou adicione manualmente.
+                  <div className="p-6 text-center text-xs text-slate-500">
+                    Nenhuma disciplina ofertada nesta turma.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium uppercase text-slate-500">
-                          <th className="py-3 px-4">Disciplina</th>
-                          <th className="py-3 px-4">Modalidade</th>
-                          <th className="py-3 px-4">Componentes de Aula</th>
-                          <th className="py-3 px-4">Situação na Grade</th>
-                          <th className="py-3 px-4 text-right">Ação</th>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium text-slate-500">
+                          <th className="py-2.5 px-4">Disciplina</th>
+                          <th className="py-2.5 px-4">Modalidade</th>
+                          <th className="py-2.5 px-4">Alocação</th>
+                          <th className="py-2.5 px-4 text-right">Ação</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200">
+                      <tbody className="divide-y divide-slate-100">
                         {turmaAtual.ofertas.map((of) => (
                           <tr key={of.id} className="hover:bg-slate-50/70">
-                            <td className="py-3.5 px-4">
-                              <div className="font-normal text-slate-900">
-                                <span className="font-medium text-blue-700 mr-1.5">
-                                  [{of.disciplina.codigo}]
-                                </span>
+                            <td className="py-3 px-4">
+                              <span className="font-medium text-blue-700 mr-1.5">
+                                {of.disciplina.codigo}
+                              </span>
+                              <span className="text-slate-900">
                                 {of.disciplina.nome}
-                              </div>
-                              <div className="text-[11px] text-slate-500">
-                                Carga horária: {of.disciplina.cargaHorariaTotal}h
-                              </div>
+                              </span>
                             </td>
-                            <td className="py-3.5 px-4">
+                            <td className="py-3 px-4">
                               <span
                                 className={`inline-block px-2 py-0.5 rounded font-medium text-[10px] uppercase ${
                                   of.modalidade === "PRESENCIAL"
-                                    ? "bg-blue-100 text-blue-800 border border-blue-200"
+                                    ? "bg-blue-50 text-blue-700"
                                     : of.modalidade === "HIBRIDA"
-                                    ? "bg-purple-100 text-purple-800 border border-purple-200"
-                                    : "bg-teal-100 text-teal-800 border border-teal-200"
+                                    ? "bg-purple-50 text-purple-700"
+                                    : "bg-teal-50 text-teal-700"
                                 }`}
                               >
                                 {of.modalidade}
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 space-y-1">
-                              {of.componentes.map((comp) => (
-                                <div
-                                  key={comp.id}
-                                  className="flex items-center gap-1.5 text-[11px]"
-                                >
-                                  <span
-                                    className={`px-1.5 py-0.5 rounded font-medium text-[10px] ${
-                                      comp.requerSalaFisica
-                                        ? "bg-slate-800 text-white"
-                                        : "bg-teal-50 text-teal-800 border border-teal-200"
-                                    }`}
-                                  >
-                                    {comp.tipo}
-                                  </span>
-                                  <span className="font-normal text-slate-700">
-                                    {comp.blocosSemanais} blocos (
-                                    {comp.blocosSemanais * 50} min)
-                                  </span>
-                                  <span className="text-slate-400">•</span>
-                                  <span className="text-slate-500">
-                                    {comp.requerSalaFisica
-                                      ? "Exige Sala Física"
-                                      : "Sem Sala (Sábado/Online)"}
-                                  </span>
-                                </div>
-                              ))}
-                            </td>
-                            <td className="py-3.5 px-4 space-y-1">
+                            <td className="py-3 px-4 space-y-0.5">
                               {of.componentes.map((comp) => {
                                 const aloc = comp.alocacoes[0];
                                 return aloc ? (
                                   <div
                                     key={comp.id}
-                                    className="text-[11px] font-medium text-emerald-700"
+                                    className="text-[11px] text-emerald-700"
                                   >
-                                    ✓ {aloc.diaSemana} ({aloc.horaInicio}-
-                                    {aloc.horaFim}){" "}
+                                    {aloc.diaSemana.slice(0, 3)} {aloc.horaInicio} •{" "}
                                     {aloc.sala
-                                      ? `• Sala ${aloc.sala.codigo}`
-                                      : "• Online/Remoto"}
+                                      ? `Sala ${aloc.sala.codigo}`
+                                      : "Online"}
                                   </div>
                                 ) : (
                                   <div
                                     key={comp.id}
-                                    className="text-[11px] font-medium text-amber-600"
+                                    className="text-[11px] text-amber-600"
                                   >
-                                    ⏳ Pendente de alocação
+                                    Pendente ({comp.blocosSemanais} aulas)
                                   </div>
                                 );
                               })}
                             </td>
-                            <td className="py-3.5 px-4 text-right">
+                            <td className="py-3 px-4 text-right">
                               <button
                                 type="button"
                                 onClick={() => handleExcluirOferta(of.id)}
-                                className="text-red-600 hover:underline font-medium text-[11px]"
+                                className="text-slate-400 hover:text-red-600 text-[11px] cursor-pointer"
                               >
                                 Remover
                               </button>
@@ -841,7 +775,7 @@ export default function TurmasOfertasClient({
               </div>
             </>
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">
               Nenhuma turma selecionada.
             </div>
           )}
