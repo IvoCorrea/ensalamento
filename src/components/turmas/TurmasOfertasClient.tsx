@@ -8,6 +8,7 @@ import {
   atualizarTurmaAction,
   excluirTurmaAction,
   criarOfertaDisciplinaAction,
+  atualizarOfertaDisciplinaAction,
   importarOfertasDaMatrizAction,
   excluirOfertaDisciplinaAction,
 } from "@/app/actions/grade-actions";
@@ -35,6 +36,14 @@ interface DisciplinaOption {
   codigo: string;
   nome: string;
   cargaHorariaTotal: number;
+  qtdTempos: number;
+}
+
+interface ProfessorOption {
+  id: string;
+  nome: string;
+  matricula: string | null;
+  ativo: boolean;
 }
 
 interface TurmaCompleta {
@@ -56,11 +65,14 @@ interface TurmaCompleta {
   ofertas: {
     id: string;
     modalidade: string;
+    professorId: string | null;
+    professor: { id: string; nome: string; matricula: string | null } | null;
     disciplina: {
       id: string;
       codigo: string;
       nome: string;
       cargaHorariaTotal: number;
+      qtdTempos: number;
     };
     componentes: {
       id: string;
@@ -91,11 +103,13 @@ export default function TurmasOfertasClient({
   turmas,
   cursos,
   disciplinas,
+  professores,
   turmaInicialId,
 }: {
   turmas: TurmaCompleta[];
   cursos: CursoOption[];
   disciplinas: DisciplinaOption[];
+  professores: ProfessorOption[];
   turmaInicialId?: string;
 }) {
   const router = useRouter();
@@ -128,11 +142,12 @@ export default function TurmasOfertasClient({
 
   // Form Nova Oferta
   const [ofertaDiscId, setOfertaDiscId] = useState("");
+  const [ofertaProfessorId, setOfertaProfessorId] = useState("");
   const [ofertaModalidade, setOfertaModalidade] = useState<
     "PRESENCIAL" | "HIBRIDA" | "DOL" | "EAD" | "UBIQUA" | "NOTAVEL_MESTRE"
   >("PRESENCIAL");
   const [blocosPresenciais, setBlocosPresenciais] = useState(2);
-  const [blocosRemotos, setBlocosRemotos] = useState(2);
+  const [blocosRemotos, setBlocosRemotos] = useState(1);
 
   const turmaAtual =
     turmas.find((t) => t.id === turmaSelecionadaId) ?? turmas[0] ?? null;
@@ -258,6 +273,7 @@ export default function TurmasOfertasClient({
         modalidade: ofertaModalidade,
         blocosPresenciais: Number(blocosPresenciais),
         blocosRemotos: Number(blocosRemotos),
+        professorId: ofertaProfessorId || null,
       });
       if (!res.sucesso) {
         setFeedback({
@@ -270,7 +286,58 @@ export default function TurmasOfertasClient({
           msg: "Disciplina adicionada à turma.",
         });
         setOfertaDiscId("");
+        setOfertaProfessorId("");
         setMostrarNovaOferta(false);
+        router.refresh();
+      }
+    });
+  };
+
+  const handleAtualizarProfessorOferta = (
+    ofertaId: string,
+    professorId: string
+  ) => {
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await atualizarOfertaDisciplinaAction({
+        ofertaId,
+        professorId: professorId || null,
+      });
+      if (!res.sucesso) {
+        setFeedback({
+          tipo: "erro",
+          msg: res.erro || "Erro ao atualizar professor da oferta.",
+        });
+      } else {
+        setFeedback({ tipo: "ok", msg: "Professor atualizado na oferta." });
+        router.refresh();
+      }
+    });
+  };
+
+  const handleAtualizarTemposOferta = (
+    ofertaId: string,
+    tipo: "PRESENCIAL" | "REMOTO",
+    qtdTempos: number
+  ) => {
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await atualizarOfertaDisciplinaAction({
+        ofertaId,
+        ...(tipo === "PRESENCIAL"
+          ? { blocosPresenciais: qtdTempos }
+          : { blocosRemotos: qtdTempos }),
+      });
+      if (!res.sucesso) {
+        setFeedback({
+          tipo: "erro",
+          msg: res.erro || "Erro ao atualizar tempos da oferta.",
+        });
+      } else {
+        setFeedback({
+          tipo: "ok",
+          msg: `Tempos atualizados para ${qtdTempos} ${qtdTempos === 1 ? "tempo" : "tempos"}.`,
+        });
         router.refresh();
       }
     });
@@ -593,26 +660,55 @@ export default function TurmasOfertasClient({
                     onSubmit={handleAdicionarOferta}
                     className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
                   >
-                    <div className="sm:col-span-5">
+                    <div className="sm:col-span-4">
                       <label className="block text-[11px] text-slate-500 mb-1">
                         Disciplina
                       </label>
                       <select
                         required
                         value={ofertaDiscId}
-                        onChange={(e) => setOfertaDiscId(e.target.value)}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          setOfertaDiscId(id);
+                          const d = disciplinas.find((x) => x.id === id);
+                          if (d) {
+                            const t = Math.min(3, Math.max(1, d.qtdTempos || 2));
+                            setBlocosPresenciais(t);
+                            setBlocosRemotos(t);
+                          }
+                        }}
                         className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                       >
                         <option value="">Selecione...</option>
                         {disciplinas.map((d) => (
                           <option key={d.id} value={d.id}>
-                            [{d.codigo}] {d.nome}
+                            [{d.codigo}] {d.nome} ({d.qtdTempos}t)
                           </option>
                         ))}
                       </select>
                     </div>
 
                     <div className="sm:col-span-3">
+                      <label className="block text-[11px] text-slate-500 mb-1">
+                        Professor
+                      </label>
+                      <select
+                        value={ofertaProfessorId}
+                        onChange={(e) => setOfertaProfessorId(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                      >
+                        <option value="">Sem professor</option>
+                        {professores
+                          .filter((p) => p.ativo)
+                          .map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.nome}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+
+                    <div className="sm:col-span-2">
                       <label className="block text-[11px] text-slate-500 mb-1">
                         Modalidade
                       </label>
@@ -636,20 +732,23 @@ export default function TurmasOfertasClient({
                     {(ofertaModalidade === "PRESENCIAL" ||
                       ofertaModalidade === "NOTAVEL_MESTRE" ||
                       ofertaModalidade === "HIBRIDA") && (
-                      <div className="sm:col-span-1">
+                      <div className="sm:col-span-2">
                         <label className="block text-[10px] text-slate-500 mb-1">
-                          Pres.
+                          {ofertaModalidade === "HIBRIDA"
+                            ? "Tempos Pres."
+                            : "Tempos"}
                         </label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={4}
+                        <select
                           value={blocosPresenciais}
                           onChange={(e) =>
                             setBlocosPresenciais(Number(e.target.value))
                           }
-                          className="w-full rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs text-center"
-                        />
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                        >
+                          <option value={1}>1 tempo</option>
+                          <option value={2}>2 tempos</option>
+                          <option value={3}>3 tempos</option>
+                        </select>
                       </div>
                     )}
 
@@ -657,30 +756,33 @@ export default function TurmasOfertasClient({
                       ofertaModalidade === "DOL" ||
                       ofertaModalidade === "EAD" ||
                       ofertaModalidade === "UBIQUA") && (
-                      <div className="sm:col-span-1">
+                      <div className="sm:col-span-2">
                         <label className="block text-[10px] text-slate-500 mb-1">
-                          Rem.
+                          {ofertaModalidade === "HIBRIDA"
+                            ? "Tempos Rem."
+                            : "Tempos"}
                         </label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={4}
+                        <select
                           value={blocosRemotos}
                           onChange={(e) =>
                             setBlocosRemotos(Number(e.target.value))
                           }
-                          className="w-full rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs text-center"
-                        />
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                        >
+                          <option value={1}>1 tempo</option>
+                          <option value={2}>2 tempos</option>
+                          <option value={3}>3 tempos</option>
+                        </select>
                       </div>
                     )}
 
-                    <div className="sm:col-span-2">
+                    <div className="sm:col-span-1">
                       <button
                         type="submit"
                         disabled={isPending}
                         className="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs cursor-pointer"
                       >
-                        Adicionar
+                        + Add
                       </button>
                     </div>
                   </form>
@@ -705,7 +807,9 @@ export default function TurmasOfertasClient({
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-medium text-slate-500">
                           <th className="py-2.5 px-4">Disciplina</th>
+                          <th className="py-2.5 px-4">Professor</th>
                           <th className="py-2.5 px-4">Modalidade</th>
+                          <th className="py-2.5 px-4">Tempos</th>
                           <th className="py-2.5 px-4">Alocação</th>
                           <th className="py-2.5 px-4 text-right">Ação</th>
                         </tr>
@@ -722,6 +826,27 @@ export default function TurmasOfertasClient({
                               </span>
                             </td>
                             <td className="py-3 px-4">
+                              <select
+                                value={of.professorId ?? ""}
+                                disabled={isPending}
+                                onChange={(e) =>
+                                  handleAtualizarProfessorOferta(
+                                    of.id,
+                                    e.target.value
+                                  )
+                                }
+                                className="max-w-[170px] rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-700 cursor-pointer"
+                              >
+                                <option value="">Sem professor</option>
+                                {professores.map((p) => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.nome}
+                                    {!p.ativo ? " [Inativo]" : ""}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="py-3 px-4">
                               <span
                                 className={`inline-block px-2 py-0.5 rounded font-medium text-[10px] uppercase ${
                                   of.modalidade === "PRESENCIAL"
@@ -733,6 +858,41 @@ export default function TurmasOfertasClient({
                               >
                                 {of.modalidade}
                               </span>
+                            </td>
+                            <td className="py-3 px-4 space-y-1">
+                              {of.componentes.map((comp) => (
+                                <div
+                                  key={comp.id}
+                                  className="flex items-center gap-1"
+                                >
+                                  {of.componentes.length > 1 && (
+                                    <span className="text-[10px] text-slate-400">
+                                      {comp.tipo === "PRESENCIAL"
+                                        ? "Pres:"
+                                        : "Rem:"}
+                                    </span>
+                                  )}
+                                  <select
+                                    value={Math.min(
+                                      3,
+                                      Math.max(1, comp.blocosSemanais)
+                                    )}
+                                    disabled={isPending}
+                                    onChange={(e) =>
+                                      handleAtualizarTemposOferta(
+                                        of.id,
+                                        comp.tipo,
+                                        Number(e.target.value)
+                                      )
+                                    }
+                                    className="rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] text-slate-700 cursor-pointer"
+                                  >
+                                    <option value={1}>1 tempo</option>
+                                    <option value={2}>2 tempos</option>
+                                    <option value={3}>3 tempos</option>
+                                  </select>
+                                </div>
+                              ))}
                             </td>
                             <td className="py-3 px-4 space-y-0.5">
                               {of.componentes.map((comp) => {
@@ -752,7 +912,11 @@ export default function TurmasOfertasClient({
                                     key={comp.id}
                                     className="text-[11px] text-amber-600"
                                   >
-                                    Pendente ({comp.blocosSemanais} aulas)
+                                    Pendente ({comp.blocosSemanais}{" "}
+                                    {comp.blocosSemanais === 1
+                                      ? "tempo"
+                                      : "tempos"}
+                                    )
                                   </div>
                                 );
                               })}

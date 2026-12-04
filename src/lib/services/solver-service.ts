@@ -107,6 +107,7 @@ interface AlocacaoEmMemoria {
   horaInicio: string;
   horaFim: string;
   turmaId: string;
+  professorId: string | null;
 }
 
 /**
@@ -141,6 +142,11 @@ export async function gerarPropostaGradeAutomatica(
         include: {
           turma: true,
           disciplina: true,
+          professor: {
+            include: {
+              disponibilidade: true,
+            },
+          },
         },
       },
     },
@@ -178,6 +184,7 @@ export async function gerarPropostaGradeAutomatica(
       horaInicio: "08:00",
       horaFim: comp.qtdBlocos >= 3 ? "10:30" : "09:40",
       turmaId: comp.oferta.turma.id,
+      professorId: comp.oferta.professorId ?? null,
     });
   }
 
@@ -192,8 +199,19 @@ export async function gerarPropostaGradeAutomatica(
   // 5. Motor de Ensalamento Guloso com Verificação de Conflitos
   for (const comp of componentesPresenciais) {
     const turma = comp.oferta.turma;
+    const professor = comp.oferta.professor;
     const qtdBlocos = comp.qtdBlocos;
     const janelasPossiveis = getJanelasPorTurno(turma.turno, qtdBlocos);
+
+    if (professor && !professor.ativo) {
+      atividadesNaoAlocadas.push({
+        componenteId: comp.id,
+        disciplinaNome: comp.oferta.disciplina.nome,
+        turmaNome: turma.codigo,
+        motivo: `Professor "${professor.nome}" está inativo.`,
+      });
+      continue;
+    }
 
     // Salas capazes de acomodar a turma (capacidade >= alunos)
     const salasCompativeis = salasDisponiveis.filter((s) => s.capacidade >= turma.qtdAlunos);
@@ -237,6 +255,29 @@ export async function gerarPropostaGradeAutomatica(
           continue;
         }
 
+        // Verificar disponibilidade e choque do professor (quando vinculado)
+        if (professor) {
+          const profRestrito = professor.disponibilidade.some(
+            (d) =>
+              !d.disponivel &&
+              d.diaSemana === dia &&
+              haSobreposicaoHorario(janela.horaInicio, janela.horaFim, d.horaInicio, d.horaFim)
+          );
+          if (profRestrito) {
+            continue;
+          }
+
+          const profOcupado = alocacoesGeradas.some(
+            (a) =>
+              a.professorId === professor.id &&
+              a.diaSemana === dia &&
+              haSobreposicaoHorario(a.horaInicio, a.horaFim, janela.horaInicio, janela.horaFim)
+          );
+          if (profOcupado) {
+            continue;
+          }
+        }
+
         // Tentar encontrar uma sala compatível que esteja livre e disponível no horário
         for (const sala of salasCompativeis) {
           // Verificar restrição de disponibilidade da sala (RN12)
@@ -263,6 +304,7 @@ export async function gerarPropostaGradeAutomatica(
               horaInicio: janela.horaInicio,
               horaFim: janela.horaFim,
               turmaId: turma.id,
+              professorId: professor?.id ?? null,
             });
             alocadoComSucesso = true;
             break;

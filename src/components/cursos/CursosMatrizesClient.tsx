@@ -7,6 +7,7 @@ import {
   excluirCursoAction,
   criarMatrizCurricularAction,
   criarDisciplinaAction,
+  atualizarDisciplinaAction,
   vincularDisciplinaMatrizAction,
   desvincularDisciplinaMatrizAction,
 } from "@/app/actions/grade-actions";
@@ -34,6 +35,7 @@ interface CursoItem {
           codigo: string;
           nome: string;
           cargaHorariaTotal: number;
+          qtdTempos: number;
         };
       }[];
     }[];
@@ -45,6 +47,7 @@ interface DisciplinaCatalogoItem {
   codigo: string;
   nome: string;
   cargaHorariaTotal: number;
+  qtdTempos: number;
   matrizes: {
     id: string;
     periodoCurricular: {
@@ -95,6 +98,7 @@ export default function CursosMatrizesClient({
   const [discCodigo, setDiscCodigo] = useState("");
   const [discNome, setDiscNome] = useState("");
   const [discCH, setDiscCH] = useState(80);
+  const [discTempos, setDiscTempos] = useState(2);
 
   // Form Vínculo Disciplina -> Período da Matriz
   const [periodoAlvoId, setPeriodoAlvoId] = useState("");
@@ -161,6 +165,7 @@ export default function CursosMatrizesClient({
         codigo: discCodigo,
         nome: discNome,
         cargaHorariaTotal: Number(discCH),
+        qtdTempos: Number(discTempos),
       });
       if (!res.sucesso) {
         setFeedback({
@@ -170,11 +175,37 @@ export default function CursosMatrizesClient({
       } else {
         setFeedback({
           tipo: "ok",
-          msg: `Disciplina "${discNome}" cadastrada.`,
+          msg: `Disciplina "${discNome}" cadastrada (${discTempos} tempo${discTempos > 1 ? "s" : ""}).`,
         });
         setDiscCodigo("");
         setDiscNome("");
+        setDiscTempos(2);
         setMostrarFormDisciplina(false);
+        router.refresh();
+      }
+    });
+  };
+
+  const handleAlterarTemposDisciplina = (
+    disciplinaId: string,
+    qtdTempos: number
+  ) => {
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await atualizarDisciplinaAction({
+        disciplinaId,
+        qtdTempos,
+      });
+      if (!res.sucesso) {
+        setFeedback({
+          tipo: "erro",
+          msg: res.erro || "Erro ao atualizar tempos da disciplina.",
+        });
+      } else {
+        setFeedback({
+          tipo: "ok",
+          msg: res.message || "Tempos da disciplina atualizados.",
+        });
         router.refresh();
       }
     });
@@ -508,7 +539,8 @@ export default function CursosMatrizesClient({
                           <option value="">Selecione...</option>
                           {disciplinas.map((d) => (
                             <option key={d.id} value={d.id}>
-                              [{d.codigo}] {d.nome} ({d.cargaHorariaTotal}h)
+                              [{d.codigo}] {d.nome} ({d.cargaHorariaTotal}h •{" "}
+                              {d.qtdTempos}t)
                             </option>
                           ))}
                         </select>
@@ -552,12 +584,18 @@ export default function CursosMatrizesClient({
                                 key={dm.id}
                                 className="flex items-center justify-between gap-2 py-1 text-xs"
                               >
-                                <div className="truncate">
-                                  <span className="font-medium text-blue-700 mr-1.5">
+                                <div className="truncate flex items-center gap-1.5">
+                                  <span className="font-medium text-blue-700">
                                     {dm.disciplina.codigo}
                                   </span>
-                                  <span className="text-slate-800">
+                                  <span className="text-slate-800 truncate">
                                     {dm.disciplina.nome}
+                                  </span>
+                                  <span className="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 text-[10px] shrink-0">
+                                    {dm.disciplina.qtdTempos}{" "}
+                                    {dm.disciplina.qtdTempos === 1
+                                      ? "tempo"
+                                      : "tempos"}
                                   </span>
                                 </div>
                                 <button
@@ -649,6 +687,20 @@ export default function CursosMatrizesClient({
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                 />
               </div>
+              <div className="w-full sm:w-32">
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Tempos (aula)
+                </label>
+                <select
+                  value={discTempos}
+                  onChange={(e) => setDiscTempos(Number(e.target.value))}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                >
+                  <option value={1}>1 tempo</option>
+                  <option value={2}>2 tempos</option>
+                  <option value={3}>3 tempos</option>
+                </select>
+              </div>
               <button
                 type="submit"
                 disabled={isPending}
@@ -666,6 +718,7 @@ export default function CursosMatrizesClient({
                   <th className="py-2.5 px-4">Código</th>
                   <th className="py-2.5 px-4">Disciplina</th>
                   <th className="py-2.5 px-4">CH</th>
+                  <th className="py-2.5 px-4">Tempos</th>
                   <th className="py-2.5 px-4">Cursos</th>
                 </tr>
               </thead>
@@ -678,6 +731,23 @@ export default function CursosMatrizesClient({
                     <td className="py-2.5 px-4 text-slate-900">{d.nome}</td>
                     <td className="py-2.5 px-4 text-slate-500">
                       {d.cargaHorariaTotal}h
+                    </td>
+                    <td className="py-2.5 px-4">
+                      <select
+                        value={d.qtdTempos}
+                        disabled={isPending}
+                        onChange={(e) =>
+                          handleAlterarTemposDisciplina(
+                            d.id,
+                            Number(e.target.value)
+                          )
+                        }
+                        className="rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-700 cursor-pointer"
+                      >
+                        <option value={1}>1 tempo</option>
+                        <option value={2}>2 tempos</option>
+                        <option value={3}>3 tempos</option>
+                      </select>
                     </td>
                     <td className="py-2.5 px-4">
                       <div className="flex flex-wrap gap-1">

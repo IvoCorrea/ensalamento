@@ -8,8 +8,10 @@ async function main() {
   await prisma.alocacao.deleteMany();
   await prisma.propostaGrade.deleteMany();
   await prisma.disponibilidadeSala.deleteMany();
+  await prisma.disponibilidadeProfessor.deleteMany();
   await prisma.componenteAula.deleteMany();
   await prisma.ofertaDisciplina.deleteMany();
+  await prisma.professor.deleteMany();
   await prisma.disciplinaMatriz.deleteMany();
   await prisma.turma.deleteMany();
   await prisma.disciplina.deleteMany();
@@ -94,7 +96,12 @@ async function main() {
 
   const discMap = {};
   for (const d of listaDisciplinas) {
-    discMap[d.codigo] = await prisma.disciplina.create({ data: d });
+    discMap[d.codigo] = await prisma.disciplina.create({
+      data: {
+        ...d,
+        qtdTempos: d.chTotal >= 60 ? 3 : d.codigo === 'CC607' ? 1 : 2,
+      },
+    });
   }
 
   // Vincular disciplinas às matrizes (incluindo reutilização RN05)
@@ -277,9 +284,59 @@ async function main() {
     },
   });
 
+  // 7.5 Cadastro de Professores e Restrições de Horário
+  const profAna = await prisma.professor.create({
+    data: {
+      nome: 'Prof.ª Dra. Ana Carolina Silva',
+      matricula: 'DOC-1001',
+      email: 'ana.silva@soma.edu.br',
+      ativo: true,
+      disponibilidade: {
+        create: [
+          {
+            diaSemana: 'SEXTA',
+            horaInicio: '18:30',
+            horaFim: '21:50',
+            disponivel: false,
+            motivo: 'Reunião de Colegiado',
+          },
+        ],
+      },
+    },
+  });
+
+  const profBruno = await prisma.professor.create({
+    data: {
+      nome: 'Prof. Me. Bruno Henrique Costa',
+      matricula: 'DOC-1002',
+      email: 'bruno.costa@soma.edu.br',
+      ativo: true,
+      disponibilidade: {
+        create: [
+          {
+            diaSemana: 'SEGUNDA',
+            horaInicio: '07:30',
+            horaFim: '10:50',
+            disponivel: false,
+            motivo: 'Pesquisa / Orientação',
+          },
+        ],
+      },
+    },
+  });
+
+  const profCarla = await prisma.professor.create({
+    data: {
+      nome: 'Prof.ª Ma. Carla Mendes Oliveira',
+      matricula: 'DOC-1003',
+      email: 'carla.oliveira@soma.edu.br',
+      ativo: true,
+    },
+  });
+
   // Helper para criar oferta + componente(s)
   const compMap = {}; // chave: `${turma.codigo}:${discCodigo}:${tipo}`
-  async function criarOfertaCompleta(turma, discCodigo, modalidade, blocosPresencial, blocosRemoto = 0) {
+  async function criarOfertaCompleta(turma, discCodigo, modalidade, blocosPresencial, blocosRemoto = 0, professorId = null) {
     const disc = discMap[discCodigo];
     const oferta = await prisma.ofertaDisciplina.create({
       data: {
@@ -287,6 +344,7 @@ async function main() {
         disciplinaId: disc.id,
         periodoLetivoId: periodoLetivo.id,
         modalidade,
+        professorId,
       },
     });
 
@@ -315,14 +373,14 @@ async function main() {
 
   // 8. Criar Ofertas das 5 Turmas
   // 8.1 Turma CC-6NA (Referência exata do usuário)
-  await criarOfertaCompleta(turmaCC6NA, 'CC601', 'PRESENCIAL', 3, 0);
-  await criarOfertaCompleta(turmaCC6NA, 'CC602', 'PRESENCIAL', 2, 0);
-  await criarOfertaCompleta(turmaCC6NA, 'CC603', 'PRESENCIAL', 2, 0);
-  await criarOfertaCompleta(turmaCC6NA, 'CC604', 'PRESENCIAL', 2, 0);
-  await criarOfertaCompleta(turmaCC6NA, 'CC605', 'PRESENCIAL', 2, 0);
-  await criarOfertaCompleta(turmaCC6NA, 'CC606', 'PRESENCIAL', 2, 0);
-  await criarOfertaCompleta(turmaCC6NA, 'CC607', 'PRESENCIAL', 2, 0);
-  await criarOfertaCompleta(turmaCC6NA, 'DOL101', 'DOL', 0, 2);
+  await criarOfertaCompleta(turmaCC6NA, 'CC601', 'PRESENCIAL', 3, 0, profAna.id);
+  await criarOfertaCompleta(turmaCC6NA, 'CC602', 'PRESENCIAL', 2, 0, profBruno.id);
+  await criarOfertaCompleta(turmaCC6NA, 'CC603', 'PRESENCIAL', 2, 0, profCarla.id);
+  await criarOfertaCompleta(turmaCC6NA, 'CC604', 'PRESENCIAL', 2, 0, profAna.id);
+  await criarOfertaCompleta(turmaCC6NA, 'CC605', 'PRESENCIAL', 2, 0, profBruno.id);
+  await criarOfertaCompleta(turmaCC6NA, 'CC606', 'PRESENCIAL', 2, 0, profCarla.id);
+  await criarOfertaCompleta(turmaCC6NA, 'CC607', 'PRESENCIAL', 2, 0, profAna.id);
+  await criarOfertaCompleta(turmaCC6NA, 'DOL101', 'DOL', 0, 2, profCarla.id);
 
   // 8.2 Turma CC-4NA (Noite - 34 alunos)
   await criarOfertaCompleta(turmaCC4NA, 'CC401', 'PRESENCIAL', 3, 0);

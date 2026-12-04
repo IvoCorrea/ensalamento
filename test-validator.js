@@ -164,6 +164,105 @@ const gradeManutencao = [
 const conflitosManutencao = validarGrade(gradeManutencao);
 assert(conflitosManutencao.some(c => c.tipo === "SALA_EM_MANUTENCAO"), "Bloqueou uso de sala em manutenção");
 
+// 7. Teste: Choque de Professor
+console.log("\n7. Teste de Choque de Professor:");
+const gradeChoqueProfessor = [
+  {
+    id: "a9",
+    salaId: "sala-201",
+    diaSemana: DiaSemana.SEGUNDA,
+    horaInicio: "18:30",
+    horaFim: "20:10",
+    componente: {
+      id: "c9",
+      tipo: TipoComponente.PRESENCIAL,
+      oferta: {
+        turmaId: "t1",
+        turmaNome: "CC-6NA",
+        qtdAlunos: 40,
+        disciplinaNome: "Redes Neurais",
+        professorId: "prof-1",
+        professor: { id: "prof-1", nome: "Prof. Ana", ativo: true, disponibilidade: [] }
+      }
+    },
+    sala: { id: "sala-201", codigo: "Sala 201", capacidade: 50, emManutencao: false, ativo: true }
+  },
+  {
+    id: "a10",
+    salaId: "sala-202",
+    diaSemana: DiaSemana.SEGUNDA,
+    horaInicio: "19:20",
+    horaFim: "21:50",
+    componente: {
+      id: "c10",
+      tipo: TipoComponente.PRESENCIAL,
+      oferta: {
+        turmaId: "t2",
+        turmaNome: "ES-2NA",
+        qtdAlunos: 40,
+        disciplinaNome: "Engenharia de Requisitos",
+        professorId: "prof-1",
+        professor: { id: "prof-1", nome: "Prof. Ana", ativo: true, disponibilidade: [] }
+      }
+    },
+    sala: { id: "sala-202", codigo: "Sala 202", capacidade: 50, emManutencao: false, ativo: true }
+  }
+];
+const conflitosChoqueProf = validarGrade(gradeChoqueProfessor);
+assert(conflitosChoqueProf.some(c => c.tipo === "PROFESSOR_SOBREPOSTO"), "Detectou choque de professor em horários sobrepostos");
+
+// 8. Teste: Professor Indisponível (Inativo e Restrição de Horário)
+console.log("\n8. Teste de Indisponibilidade de Professor:");
+const gradeProfIndisponivel = [
+  {
+    id: "a11",
+    salaId: "sala-201",
+    diaSemana: DiaSemana.SEXTA,
+    horaInicio: "18:30",
+    horaFim: "20:10",
+    componente: {
+      id: "c11",
+      tipo: TipoComponente.PRESENCIAL,
+      oferta: {
+        turmaId: "t1",
+        turmaNome: "CC-6NA",
+        qtdAlunos: 40,
+        disciplinaNome: "Sistemas Multimídias",
+        professorId: "prof-2",
+        professor: {
+          id: "prof-2",
+          nome: "Prof. Bruno",
+          ativo: true,
+          disponibilidade: [{ diaSemana: DiaSemana.SEXTA, horaInicio: "18:30", horaFim: "21:50", disponivel: false, motivo: "Colegiado" }]
+        }
+      }
+    },
+    sala: { id: "sala-201", codigo: "Sala 201", capacidade: 50, emManutencao: false, ativo: true }
+  },
+  {
+    id: "a12",
+    salaId: "sala-202",
+    diaSemana: DiaSemana.TERCA,
+    horaInicio: "18:30",
+    horaFim: "20:10",
+    componente: {
+      id: "c12",
+      tipo: TipoComponente.PRESENCIAL,
+      oferta: {
+        turmaId: "t2",
+        turmaNome: "CC-4NA",
+        qtdAlunos: 30,
+        disciplinaNome: "Sistemas Operacionais",
+        professorId: "prof-3",
+        professor: { id: "prof-3", nome: "Prof. Inativo", ativo: false, disponibilidade: [] }
+      }
+    },
+    sala: { id: "sala-202", codigo: "Sala 202", capacidade: 50, emManutencao: false, ativo: true }
+  }
+];
+const conflitosProfIndisp = validarGrade(gradeProfIndisponivel);
+assert(conflitosProfIndisp.filter(c => c.tipo === "PROFESSOR_INDISPONIVEL").length === 2, "Detectou professor com restrição de horário e professor inativo");
+
 console.log(`\n========================================`);
 console.log(`RESULTADO: ${passedTests}/${totalTests} testes passaram com sucesso!`);
 console.log(`========================================\n`);

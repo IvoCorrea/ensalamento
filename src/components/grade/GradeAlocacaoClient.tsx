@@ -52,6 +52,7 @@ interface AlocacaoItem {
     requerSalaFisica: boolean;
     oferta: {
       modalidade: string;
+      professor?: { id: string; nome: string } | null;
       turma: TurmaItem;
       disciplina: {
         id: string;
@@ -69,6 +70,7 @@ interface ComponentePendenteItem {
   requerSalaFisica: boolean;
   oferta: {
     modalidade: string;
+    professor?: { id: string; nome: string } | null;
     turma: {
       id: string;
       codigo: string;
@@ -499,6 +501,11 @@ export default function GradeAlocacaoClient({
               <span className="text-slate-600">
                 {comp.oferta.disciplina.nome}
               </span>
+              {comp.oferta.professor && (
+                <span className="text-[11px] text-slate-400">
+                  ({comp.oferta.professor.nome})
+                </span>
+              )}
               <span className="text-blue-600 font-medium">Alocar →</span>
             </button>
           ))}
@@ -629,6 +636,11 @@ export default function GradeAlocacaoClient({
                                   <div className="text-slate-900 mt-1 leading-snug line-clamp-2">
                                     {aloc.componente.oferta.disciplina.nome}
                                   </div>
+                                  {aloc.componente.oferta.professor && (
+                                    <div className="text-[10px] text-slate-500 mt-0.5 truncate">
+                                      {aloc.componente.oferta.professor.nome}
+                                    </div>
+                                  )}
                                 </div>
                               );
                             })
@@ -686,6 +698,11 @@ export default function GradeAlocacaoClient({
                               <div className="text-slate-900 leading-snug">
                                 {aloc.componente.oferta.disciplina.nome}
                               </div>
+                              {aloc.componente.oferta.professor && (
+                                <div className="text-[10px] text-slate-500 truncate">
+                                  {aloc.componente.oferta.professor.nome}
+                                </div>
+                              )}
                             </div>
                           ))
                         )}
@@ -835,6 +852,11 @@ export default function GradeAlocacaoClient({
                                 <div className="text-slate-900 leading-snug">
                                   {aloc.componente.oferta.disciplina.nome}
                                 </div>
+                                {aloc.componente.oferta.professor && (
+                                  <div className="text-[10px] text-slate-500 truncate">
+                                    {aloc.componente.oferta.professor.nome}
+                                  </div>
+                                )}
                               </div>
                             ))
                           )}
@@ -983,6 +1005,11 @@ export default function GradeAlocacaoClient({
                 <h3 className="text-sm font-semibold text-slate-900 mt-0.5">
                   {alocacaoEditando.componente.oferta.disciplina.nome}
                 </h3>
+                {alocacaoEditando.componente.oferta.professor && (
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Professor: {alocacaoEditando.componente.oferta.professor.nome}
+                  </p>
+                )}
               </div>
               <button
                 type="button"
@@ -1117,6 +1144,11 @@ export default function GradeAlocacaoClient({
                 <h3 className="text-sm font-semibold text-slate-900 mt-0.5">
                   {componenteAlocando.oferta.disciplina.nome}
                 </h3>
+                {componenteAlocando.oferta.professor && (
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Professor: {componenteAlocando.oferta.professor.nome}
+                  </p>
+                )}
               </div>
               <button
                 type="button"

@@ -6,6 +6,8 @@ export type TipoConflito =
   | "CAPACIDADE_INSUFICIENTE"  // RN11: Quantidade de alunos excede capacidade da sala
   | "SALA_EM_MANUTENCAO"       // RN12: Sala em manutenção ou inativa
   | "SALA_INDISPONIVEL"        // RN12: Sala indisponível no intervalo de horário informado
+  | "PROFESSOR_SOBREPOSTO"     // Mesmo professor alocado em duas aulas no mesmo horário
+  | "PROFESSOR_INDISPONIVEL"   // Professor inativo ou com restrição de horário
   | "SABADO_COM_SALA_FISICA"   // Regra do Projeto: Aos sábados não há presencial no campus
   | "REMOTO_COM_SALA"          // RN09: Componente remoto ocupando sala física
   | "PRESENCIAL_SEM_SALA";     // RN09/RN13: Componente presencial sem sala de segunda a sexta
@@ -18,6 +20,7 @@ export interface Conflito {
   alocacaoIdB?: string;
   salaId?: string;
   turmaId?: string;
+  professorId?: string;
   diaSemana?: DiaSemana;
   horario?: string;
 }
@@ -36,6 +39,19 @@ export interface AlocacaoParaValidacao {
       turmaNome: string;
       qtdAlunos: number;
       disciplinaNome: string;
+      professorId?: string | null;
+      professor?: {
+        id: string;
+        nome: string;
+        ativo: boolean;
+        disponibilidade?: Array<{
+          diaSemana: DiaSemana;
+          horaInicio: string;
+          horaFim: string;
+          disponivel: boolean;
+          motivo?: string | null;
+        }>;
+      } | null;
     };
   };
   sala?: {
@@ -176,6 +192,42 @@ export function validarGrade(alocacoes: AlocacaoParaValidacao[]): Conflito[] {
       }
     }
 
+    // Validações do Professor (quando há professor vinculado)
+    const prof = a.componente.oferta.professor;
+    if (prof) {
+      if (!prof.ativo) {
+        conflitos.push({
+          tipo: "PROFESSOR_INDISPONIVEL",
+          gravidade: "ERRO",
+          mensagem: `O professor "${prof.nome}" está inativo e não pode ser alocado para "${a.componente.oferta.disciplinaNome}" (${a.componente.oferta.turmaNome}).`,
+          alocacaoIdA: a.id,
+          professorId: prof.id,
+          diaSemana: a.diaSemana,
+          horario: `${a.horaInicio} - ${a.horaFim}`,
+        });
+      }
+
+      if (prof.disponibilidade && prof.disponibilidade.length > 0) {
+        const restricaoProf = prof.disponibilidade.find(
+          (d) =>
+            !d.disponivel &&
+            d.diaSemana === a.diaSemana &&
+            haSobreposicaoHorario(a.horaInicio, a.horaFim, d.horaInicio, d.horaFim)
+        );
+        if (restricaoProf) {
+          conflitos.push({
+            tipo: "PROFESSOR_INDISPONIVEL",
+            gravidade: "ERRO",
+            mensagem: `Professor indisponível no horário: "${prof.nome}" possui restrição em ${a.diaSemana} (${restricaoProf.horaInicio} às ${restricaoProf.horaFim})${restricaoProf.motivo ? ` — ${restricaoProf.motivo}` : ""}.`,
+            alocacaoIdA: a.id,
+            professorId: prof.id,
+            diaSemana: a.diaSemana,
+            horario: `${a.horaInicio} - ${a.horaFim}`,
+          });
+        }
+      }
+    }
+
     // Comparações par a par para detectar sobreposições
     for (let j = i + 1; j < alocacoes.length; j++) {
       const b = alocacoes[j];
@@ -212,6 +264,23 @@ export function validarGrade(alocacoes: AlocacaoParaValidacao[]): Conflito[] {
           alocacaoIdB: b.id,
           turmaId: a.componente.oferta.turmaId,
           diaSemana: a.diaSemana,
+        });
+      }
+
+      // Regra 8: O MESMO professor alocado em duas aulas simultâneas no mesmo horário
+      const profA = a.componente.oferta.professorId || a.componente.oferta.professor?.id;
+      const profB = b.componente.oferta.professorId || b.componente.oferta.professor?.id;
+      if (profA && profB && profA === profB) {
+        const nomeProf = a.componente.oferta.professor?.nome || b.componente.oferta.professor?.nome || profA;
+        conflitos.push({
+          tipo: "PROFESSOR_SOBREPOSTO",
+          gravidade: "ERRO",
+          mensagem: `Choque de professor: "${nomeProf}" foi alocado simultaneamente para "${a.componente.oferta.disciplinaNome}" (${a.componente.oferta.turmaNome}) e "${b.componente.oferta.disciplinaNome}" (${b.componente.oferta.turmaNome}) na ${a.diaSemana} (${a.horaInicio}-${a.horaFim}).`,
+          alocacaoIdA: a.id,
+          alocacaoIdB: b.id,
+          professorId: profA,
+          diaSemana: a.diaSemana,
+          horario: `${a.horaInicio} - ${a.horaFim}`,
         });
       }
     }

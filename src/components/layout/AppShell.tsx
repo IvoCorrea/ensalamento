@@ -13,6 +13,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Início" },
   { href: "/cursos", label: "Cursos e Matrizes" },
   { href: "/turmas", label: "Turmas e Ofertas" },
+  { href: "/professores", label: "Professores" },
   { href: "/salas", label: "Salas" },
   { href: "/grade", label: "Grade Horária" },
   { href: "/validacao", label: "Validação" },

@@ -82,6 +82,7 @@ model Disciplina {
   chTotal      Int                // Carga horária total prevista
   chPresencial Int                @default(0)
   chRemota     Int                @default(0)
+  qtdTempos    Int                @default(2) // Padrão semanal de tempos (1, 2 ou 3)
   matrizes     DisciplinaMatriz[]
   ofertas      OfertaDisciplina[]
 }
@@ -118,15 +119,40 @@ model Turma {
   ofertas             OfertaDisciplina[]
 }
 
+model Professor {
+  id              String                     @id @default(uuid())
+  nome            String
+  matricula       String?                    @unique
+  email           String?                    @unique
+  ativo           Boolean                    @default(true)
+  disponibilidade DisponibilidadeProfessor[]
+  ofertas         OfertaDisciplina[]
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+}
+
+model DisponibilidadeProfessor {
+  id          String    @id @default(uuid())
+  professorId String
+  diaSemana   DiaSemana
+  horaInicio  String    // formato "HH:mm"
+  horaFim     String    // formato "HH:mm"
+  disponivel  Boolean   @default(false)
+  motivo      String?
+  professor   Professor @relation(fields: [professorId], references: [id], onDelete: Cascade)
+}
+
 model OfertaDisciplina {
   id              String             @id @default(uuid())
   turmaId         String
   disciplinaId    String
   periodoLetivoId String
+  professorId     String?
   modalidade      ModalidadeOferta   @default(PRESENCIAL)
   turma           Turma              @relation(fields: [turmaId], references: [id], onDelete: Cascade)
   disciplina      Disciplina         @relation(fields: [disciplinaId], references: [id])
   periodoLetivo   PeriodoLetivo      @relation(fields: [periodoLetivoId], references: [id])
+  professor       Professor?         @relation(fields: [professorId], references: [id], onDelete: SetNull)
   componentes     ComponenteAula[]
 
   @@unique([turmaId, disciplinaId, periodoLetivoId])

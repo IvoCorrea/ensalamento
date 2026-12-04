@@ -55,6 +55,11 @@ export async function validarPropostaDoBanco(
                 include: {
                   turma: true,
                   disciplina: true,
+                  professor: {
+                    include: {
+                      disponibilidade: true,
+                    },
+                  },
                 },
               },
             },
@@ -107,6 +112,16 @@ export async function validarPropostaDoBanco(
           turmaNome: a.componenteAula.oferta.turma.codigo,
           qtdAlunos: a.componenteAula.oferta.turma.qtdAlunos,
           disciplinaNome: a.componenteAula.oferta.disciplina.nome,
+          professorId: a.componenteAula.oferta.professorId,
+          professor: a.componenteAula.oferta.professor
+            ? {
+                id: a.componenteAula.oferta.professor.id,
+                nome: a.componenteAula.oferta.professor.nome,
+                ativo: a.componenteAula.oferta.professor.ativo,
+                disponibilidade:
+                  a.componenteAula.oferta.professor.disponibilidade,
+              }
+            : null,
         },
       },
       sala: a.sala
@@ -451,6 +466,7 @@ export async function getDadosCursosEMatrizes() {
             codigo: dm.disciplina.codigo,
             nome: dm.disciplina.nome,
             cargaHorariaTotal: dm.disciplina.chTotal,
+            qtdTempos: dm.disciplina.qtdTempos,
           },
         })),
       })),
@@ -462,6 +478,7 @@ export async function getDadosCursosEMatrizes() {
     codigo: d.codigo,
     nome: d.nome,
     cargaHorariaTotal: d.chTotal,
+    qtdTempos: d.qtdTempos,
     matrizes: d.matrizes.map((m) => ({
       id: m.id,
       periodoCurricular: {
@@ -493,8 +510,13 @@ export async function getDadosCursosEMatrizes() {
  */
 export async function getDadosTurmasEOfertas() {
   try {
-  const [turmasBanco, cursosBanco, disciplinasBanco, periodosLetivos] =
-    await Promise.all([
+  const [
+    turmasBanco,
+    cursosBanco,
+    disciplinasBanco,
+    professoresBanco,
+    periodosLetivos,
+  ] = await Promise.all([
       prisma.turma.findMany({
         include: {
           curso: true,
@@ -511,6 +533,7 @@ export async function getDadosTurmasEOfertas() {
           ofertas: {
             include: {
               disciplina: true,
+              professor: true,
               periodoLetivo: true,
               componentes: {
                 include: {
@@ -550,6 +573,9 @@ export async function getDadosTurmasEOfertas() {
       prisma.disciplina.findMany({
         orderBy: { nome: "asc" },
       }),
+      prisma.professor.findMany({
+        orderBy: { nome: "asc" },
+      }),
       prisma.periodoLetivo.findMany({
         orderBy: { codigo: "desc" },
       }),
@@ -584,11 +610,20 @@ export async function getDadosTurmasEOfertas() {
     ofertas: t.ofertas.map((of) => ({
       id: of.id,
       modalidade: of.modalidade,
+      professorId: of.professorId,
+      professor: of.professor
+        ? {
+            id: of.professor.id,
+            nome: of.professor.nome,
+            matricula: of.professor.matricula,
+          }
+        : null,
       disciplina: {
         id: of.disciplina.id,
         codigo: of.disciplina.codigo,
         nome: of.disciplina.nome,
         cargaHorariaTotal: of.disciplina.chTotal,
+        qtdTempos: of.disciplina.qtdTempos,
       },
       componentes: of.componentes.map((comp) => ({
         id: comp.id,
@@ -633,12 +668,21 @@ export async function getDadosTurmasEOfertas() {
     codigo: d.codigo,
     nome: d.nome,
     cargaHorariaTotal: d.chTotal,
+    qtdTempos: d.qtdTempos,
+  }));
+
+  const professores = professoresBanco.map((p) => ({
+    id: p.id,
+    nome: p.nome,
+    matricula: p.matricula,
+    ativo: p.ativo,
   }));
 
   return {
     turmas,
     cursos,
     disciplinas,
+    professores,
     periodosLetivos,
     erroBanco: null as string | null,
   };
@@ -648,7 +692,91 @@ export async function getDadosTurmasEOfertas() {
       turmas: [],
       cursos: [],
       disciplinas: [],
+      professores: [],
       periodosLetivos: [],
+      erroBanco: formatarErroConexaoBanco(error),
+    };
+  }
+}
+
+/**
+ * 3.5 Dados para a Tela de Professores (/professores)
+ */
+export async function getDadosProfessores() {
+  try {
+    const professoresBanco = await prisma.professor.findMany({
+      include: {
+        disponibilidade: {
+          orderBy: [{ diaSemana: "asc" }, { horaInicio: "asc" }],
+        },
+        ofertas: {
+          include: {
+            turma: true,
+            disciplina: true,
+            componentes: {
+              include: {
+                alocacoes: {
+                  include: {
+                    sala: true,
+                  },
+                },
+              },
+            },
+          },
+          orderBy: [{ turma: { codigo: "asc" } }],
+        },
+      },
+      orderBy: { nome: "asc" },
+    });
+
+    const professores = professoresBanco.map((p) => ({
+      id: p.id,
+      nome: p.nome,
+      matricula: p.matricula,
+      email: p.email,
+      ativo: p.ativo,
+      disponibilidades: p.disponibilidade.map((d) => ({
+        id: d.id,
+        diaSemana: d.diaSemana,
+        horaInicio: d.horaInicio,
+        horaFim: d.horaFim,
+        disponivel: d.disponivel,
+        motivo: d.motivo,
+      })),
+      ofertas: p.ofertas.map((of) => ({
+        id: of.id,
+        modalidade: of.modalidade,
+        turma: {
+          id: of.turma.id,
+          codigo: of.turma.codigo,
+          turno: of.turma.turno,
+        },
+        disciplina: {
+          id: of.disciplina.id,
+          codigo: of.disciplina.codigo,
+          nome: of.disciplina.nome,
+          qtdTempos: of.disciplina.qtdTempos,
+        },
+        componentes: of.componentes.map((c) => ({
+          id: c.id,
+          tipo: c.tipo,
+          qtdBlocos: c.qtdBlocos,
+          alocacoes: c.alocacoes.map((a) => ({
+            id: a.id,
+            diaSemana: a.diaSemana,
+            horaInicio: a.horaInicio,
+            horaFim: a.horaFim,
+            sala: a.sala ? { codigo: a.sala.codigo } : null,
+          })),
+        })),
+      })),
+    }));
+
+    return { professores, erroBanco: null as string | null };
+  } catch (error) {
+    console.error("[getDadosProfessores] Erro ao consultar banco:", error);
+    return {
+      professores: [],
       erroBanco: formatarErroConexaoBanco(error),
     };
   }
@@ -674,6 +802,11 @@ export async function getDadosSalasEHorarios() {
                 include: {
                   turma: true,
                   disciplina: true,
+                  professor: {
+                    include: {
+                      disponibilidade: true,
+                    },
+                  },
                 },
               },
             },
@@ -781,6 +914,7 @@ export async function getDadosGradeCompleta(propostaId?: string) {
                   oferta: {
                     include: {
                       disciplina: true,
+                      professor: true,
                       turma: {
                         include: {
                           curso: true,
@@ -808,6 +942,7 @@ export async function getDadosGradeCompleta(propostaId?: string) {
           oferta: {
             include: {
               disciplina: true,
+              professor: true,
               turma: {
                 include: {
                   curso: true,
@@ -887,6 +1022,12 @@ export async function getDadosGradeCompleta(propostaId?: string) {
       requerSalaFisica: a.componenteAula.tipo === "PRESENCIAL",
       oferta: {
         modalidade: a.componenteAula.oferta.modalidade,
+        professor: a.componenteAula.oferta.professor
+          ? {
+              id: a.componenteAula.oferta.professor.id,
+              nome: a.componenteAula.oferta.professor.nome,
+            }
+          : null,
         turma: {
           id: a.componenteAula.oferta.turma.id,
           codigo: a.componenteAula.oferta.turma.codigo,
@@ -922,6 +1063,12 @@ export async function getDadosGradeCompleta(propostaId?: string) {
       requerSalaFisica: c.tipo === "PRESENCIAL",
       oferta: {
         modalidade: c.oferta.modalidade,
+        professor: c.oferta.professor
+          ? {
+              id: c.oferta.professor.id,
+              nome: c.oferta.professor.nome,
+            }
+          : null,
         turma: {
           id: c.oferta.turma.id,
           codigo: c.oferta.turma.codigo,

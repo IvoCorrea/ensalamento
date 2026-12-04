@@ -14,13 +14,21 @@ import {
 import {
   validarCandidataAlocacao,
   AlocacaoParaValidacao,
+  horaParaMinutos,
 } from "@/lib/conflicts";
+
+function normalizarTempos(valor: unknown, padrao = 2): number {
+  const n = Number(valor);
+  if (!Number.isFinite(n)) return padrao;
+  return Math.min(3, Math.max(1, Math.round(n)));
+}
 
 function safeRevalidate() {
   try {
     revalidatePath("/");
     revalidatePath("/cursos");
     revalidatePath("/turmas");
+    revalidatePath("/professores");
     revalidatePath("/salas");
     revalidatePath("/grade");
     revalidatePath("/validacao");
@@ -164,6 +172,7 @@ export async function criarAlocacaoManualAction(dados: {
           include: {
             turma: true,
             disciplina: true,
+            professor: { include: { disponibilidade: true } },
           },
         },
       },
@@ -185,7 +194,11 @@ export async function criarAlocacaoManualAction(dados: {
         componenteAula: {
           include: {
             oferta: {
-              include: { turma: true, disciplina: true },
+              include: {
+                turma: true,
+                disciplina: true,
+                professor: { include: { disponibilidade: true } },
+              },
             },
           },
         },
@@ -213,6 +226,15 @@ export async function criarAlocacaoManualAction(dados: {
           turmaNome: componente.oferta.turma.codigo,
           qtdAlunos: componente.oferta.turma.qtdAlunos,
           disciplinaNome: componente.oferta.disciplina.nome,
+          professorId: componente.oferta.professorId,
+          professor: componente.oferta.professor
+            ? {
+                id: componente.oferta.professor.id,
+                nome: componente.oferta.professor.nome,
+                ativo: componente.oferta.professor.ativo,
+                disponibilidade: componente.oferta.professor.disponibilidade,
+              }
+            : null,
         },
       },
       sala: salaEscolhida
@@ -241,6 +263,15 @@ export async function criarAlocacaoManualAction(dados: {
           turmaNome: a.componenteAula.oferta.turma.codigo,
           qtdAlunos: a.componenteAula.oferta.turma.qtdAlunos,
           disciplinaNome: a.componenteAula.oferta.disciplina.nome,
+          professorId: a.componenteAula.oferta.professorId,
+          professor: a.componenteAula.oferta.professor
+            ? {
+                id: a.componenteAula.oferta.professor.id,
+                nome: a.componenteAula.oferta.professor.nome,
+                ativo: a.componenteAula.oferta.professor.ativo,
+                disponibilidade: a.componenteAula.oferta.professor.disponibilidade,
+              }
+            : null,
         },
       },
       sala: a.sala
@@ -309,6 +340,7 @@ export async function atualizarAlocacaoAction(dados: {
               include: {
                 turma: true,
                 disciplina: true,
+                professor: { include: { disponibilidade: true } },
               },
             },
           },
@@ -335,6 +367,7 @@ export async function atualizarAlocacaoAction(dados: {
               include: {
                 turma: true,
                 disciplina: true,
+                professor: { include: { disponibilidade: true } },
               },
             },
           },
@@ -363,6 +396,16 @@ export async function atualizarAlocacaoAction(dados: {
           turmaNome: alocAtual.componenteAula.oferta.turma.codigo,
           qtdAlunos: alocAtual.componenteAula.oferta.turma.qtdAlunos,
           disciplinaNome: alocAtual.componenteAula.oferta.disciplina.nome,
+          professorId: alocAtual.componenteAula.oferta.professorId,
+          professor: alocAtual.componenteAula.oferta.professor
+            ? {
+                id: alocAtual.componenteAula.oferta.professor.id,
+                nome: alocAtual.componenteAula.oferta.professor.nome,
+                ativo: alocAtual.componenteAula.oferta.professor.ativo,
+                disponibilidade:
+                  alocAtual.componenteAula.oferta.professor.disponibilidade,
+              }
+            : null,
         },
       },
       sala: novaSala
@@ -392,6 +435,16 @@ export async function atualizarAlocacaoAction(dados: {
             turmaNome: a.componenteAula.oferta.turma.codigo,
             qtdAlunos: a.componenteAula.oferta.turma.qtdAlunos,
             disciplinaNome: a.componenteAula.oferta.disciplina.nome,
+            professorId: a.componenteAula.oferta.professorId,
+            professor: a.componenteAula.oferta.professor
+              ? {
+                  id: a.componenteAula.oferta.professor.id,
+                  nome: a.componenteAula.oferta.professor.nome,
+                  ativo: a.componenteAula.oferta.professor.ativo,
+                  disponibilidade:
+                    a.componenteAula.oferta.professor.disponibilidade,
+                }
+              : null,
           },
         },
         sala: a.sala
@@ -580,10 +633,15 @@ export async function criarDisciplinaCatalogoAction(dados: {
   chTotal: number;
   chPresencial?: number;
   chRemota?: number;
+  qtdTempos?: number;
   periodoCurricularId?: string;
 }) {
   try {
     const codigoFormatado = dados.codigo.toUpperCase().trim();
+    const temposPadrao = normalizarTempos(
+      dados.qtdTempos,
+      Number(dados.chTotal) >= 60 ? 3 : 2
+    );
     let disc = await prisma.disciplina.findUnique({
       where: { codigo: codigoFormatado },
     });
@@ -600,6 +658,7 @@ export async function criarDisciplinaCatalogoAction(dados: {
               : Number(dados.chTotal),
           chRemota:
             dados.chRemota !== undefined ? Number(dados.chRemota) : 0,
+          qtdTempos: temposPadrao,
         },
       });
     }
@@ -637,12 +696,45 @@ export async function criarDisciplinaAction(dados: {
   codigo: string;
   nome: string;
   cargaHorariaTotal: number;
+  qtdTempos?: number;
 }) {
   return criarDisciplinaCatalogoAction({
     codigo: dados.codigo,
     nome: dados.nome,
     chTotal: dados.cargaHorariaTotal,
+    qtdTempos: dados.qtdTempos,
   });
+}
+
+export async function atualizarDisciplinaAction(dados: {
+  disciplinaId: string;
+  nome?: string;
+  cargaHorariaTotal?: number;
+  qtdTempos: number;
+}) {
+  try {
+    const qtdTempos = normalizarTempos(dados.qtdTempos, 2);
+    const atualizada = await prisma.disciplina.update({
+      where: { id: dados.disciplinaId },
+      data: {
+        ...(dados.nome ? { nome: dados.nome.trim() } : {}),
+        ...(dados.cargaHorariaTotal !== undefined
+          ? { chTotal: Number(dados.cargaHorariaTotal) }
+          : {}),
+        qtdTempos,
+      },
+    });
+    safeRevalidate();
+    return {
+      success: true,
+      sucesso: true,
+      data: atualizada,
+      message: `Disciplina "${atualizada.nome}" atualizada para ${qtdTempos} tempo(s).`,
+    };
+  } catch (error: any) {
+    const msg = error.message || "Erro ao atualizar disciplina.";
+    return { success: false, sucesso: false, error: msg, erro: msg };
+  }
 }
 
 export async function vincularDisciplinaMatrizAction(dados: {
@@ -840,12 +932,14 @@ export async function importarOfertasDaMatrizAction(
         },
       });
 
+      const temposDisc = normalizarTempos(d.qtdTempos, d.chTotal >= 60 ? 3 : 2);
+
       if (modalidade === "DOL") {
         await prisma.componenteAula.create({
           data: {
             ofertaDisciplinaId: oferta.id,
             tipo: "REMOTO",
-            qtdBlocos: d.chTotal >= 60 ? 3 : 2,
+            qtdBlocos: temposDisc,
           },
         });
       } else if (modalidade === "HIBRIDA") {
@@ -854,7 +948,7 @@ export async function importarOfertasDaMatrizAction(
             {
               ofertaDisciplinaId: oferta.id,
               tipo: "PRESENCIAL",
-              qtdBlocos: 2,
+              qtdBlocos: temposDisc >= 2 ? temposDisc - 1 : 1,
             },
             {
               ofertaDisciplinaId: oferta.id,
@@ -868,7 +962,7 @@ export async function importarOfertasDaMatrizAction(
           data: {
             ofertaDisciplinaId: oferta.id,
             tipo: "PRESENCIAL",
-            qtdBlocos: d.chTotal >= 60 ? 3 : 2,
+            qtdBlocos: temposDisc,
           },
         });
       }
@@ -895,6 +989,7 @@ export async function criarOfertaDisciplinaAction(dados: {
   modalidade: ModalidadeOferta;
   blocosPresenciais?: number;
   blocosRemotos?: number;
+  professorId?: string | null;
   periodoLetivoId?: string;
 }) {
   try {
@@ -923,6 +1018,7 @@ export async function criarOfertaDisciplinaAction(dados: {
         disciplinaId: dados.disciplinaId,
         periodoLetivoId,
         modalidade: dados.modalidade,
+        professorId: dados.professorId || null,
       },
     });
 
@@ -934,7 +1030,7 @@ export async function criarOfertaDisciplinaAction(dados: {
         data: {
           ofertaDisciplinaId: oferta.id,
           tipo: "PRESENCIAL",
-          qtdBlocos: Number(dados.blocosPresenciais) || 2,
+          qtdBlocos: normalizarTempos(dados.blocosPresenciais, 2),
         },
       });
     } else if (dados.modalidade === "HIBRIDA") {
@@ -943,12 +1039,12 @@ export async function criarOfertaDisciplinaAction(dados: {
           {
             ofertaDisciplinaId: oferta.id,
             tipo: "PRESENCIAL",
-            qtdBlocos: Number(dados.blocosPresenciais) || 2,
+            qtdBlocos: normalizarTempos(dados.blocosPresenciais, 2),
           },
           {
             ofertaDisciplinaId: oferta.id,
             tipo: "REMOTO",
-            qtdBlocos: Number(dados.blocosRemotos) || 2,
+            qtdBlocos: normalizarTempos(dados.blocosRemotos, 1),
           },
         ],
       });
@@ -957,7 +1053,7 @@ export async function criarOfertaDisciplinaAction(dados: {
         data: {
           ofertaDisciplinaId: oferta.id,
           tipo: "REMOTO",
-          qtdBlocos: Number(dados.blocosRemotos) || 2,
+          qtdBlocos: normalizarTempos(dados.blocosRemotos, 2),
         },
       });
     }
@@ -971,6 +1067,62 @@ export async function criarOfertaDisciplinaAction(dados: {
     };
   } catch (error: any) {
     const msg = error.message || "Erro ao criar oferta.";
+    return { success: false, sucesso: false, error: msg, erro: msg };
+  }
+}
+
+export async function atualizarOfertaDisciplinaAction(dados: {
+  ofertaId: string;
+  professorId?: string | null;
+  blocosPresenciais?: number;
+  blocosRemotos?: number;
+}) {
+  try {
+    const oferta = await prisma.ofertaDisciplina.findUnique({
+      where: { id: dados.ofertaId },
+      include: { componentes: true },
+    });
+
+    if (!oferta) {
+      const msg = "Oferta de disciplina não encontrada.";
+      return { success: false, sucesso: false, error: msg, erro: msg };
+    }
+
+    if (dados.professorId !== undefined) {
+      await prisma.ofertaDisciplina.update({
+        where: { id: dados.ofertaId },
+        data: { professorId: dados.professorId || null },
+      });
+    }
+
+    if (dados.blocosPresenciais !== undefined) {
+      const compPres = oferta.componentes.find((c) => c.tipo === "PRESENCIAL");
+      if (compPres) {
+        await prisma.componenteAula.update({
+          where: { id: compPres.id },
+          data: { qtdBlocos: normalizarTempos(dados.blocosPresenciais, 2) },
+        });
+      }
+    }
+
+    if (dados.blocosRemotos !== undefined) {
+      const compRem = oferta.componentes.find((c) => c.tipo === "REMOTO");
+      if (compRem) {
+        await prisma.componenteAula.update({
+          where: { id: compRem.id },
+          data: { qtdBlocos: normalizarTempos(dados.blocosRemotos, 2) },
+        });
+      }
+    }
+
+    safeRevalidate();
+    return {
+      success: true,
+      sucesso: true,
+      message: "Oferta atualizada com sucesso!",
+    };
+  } catch (error: any) {
+    const msg = error.message || "Erro ao atualizar oferta.";
     return { success: false, sucesso: false, error: msg, erro: msg };
   }
 }
@@ -1182,6 +1334,185 @@ export async function adicionarRestricaoSalaAction(dados: {
 export async function removerRestricaoSalaAction(restricaoId: string) {
   try {
     await prisma.disponibilidadeSala.delete({
+      where: { id: restricaoId },
+    });
+    safeRevalidate();
+    return {
+      success: true,
+      sucesso: true,
+      message: "Restrição de horário removida.",
+    };
+  } catch (error: any) {
+    const msg = error.message || "Erro ao remover restrição.";
+    return { success: false, sucesso: false, error: msg, erro: msg };
+  }
+}
+
+// =========================================================
+// 5. AÇÕES DE PROFESSORES E DISPONIBILIDADE
+// =========================================================
+
+export async function criarProfessorAction(dados: {
+  nome: string;
+  matricula?: string;
+  email?: string;
+  ativo?: boolean;
+}) {
+  try {
+    const nome = dados.nome.trim();
+    if (!nome) {
+      const msg = "Informe o nome do professor.";
+      return { success: false, sucesso: false, error: msg, erro: msg };
+    }
+    const matricula = dados.matricula?.trim() || null;
+    const email = dados.email?.trim().toLowerCase() || null;
+
+    const novoProfessor = await prisma.professor.create({
+      data: {
+        nome,
+        matricula,
+        email,
+        ativo: dados.ativo ?? true,
+      },
+    });
+
+    safeRevalidate();
+    return {
+      success: true,
+      sucesso: true,
+      professorId: novoProfessor.id,
+      data: novoProfessor,
+      message: `Professor "${novoProfessor.nome}" cadastrado com sucesso!`,
+    };
+  } catch (error: any) {
+    const msg =
+      error?.code === "P2002"
+        ? "Já existe um professor cadastrado com esta matrícula ou e-mail."
+        : error.message || "Erro ao cadastrar professor.";
+    return { success: false, sucesso: false, error: msg, erro: msg };
+  }
+}
+
+export async function atualizarProfessorAction(dados: {
+  professorId: string;
+  nome: string;
+  matricula?: string;
+  email?: string;
+  ativo?: boolean;
+}) {
+  try {
+    const nome = dados.nome.trim();
+    if (!nome) {
+      const msg = "Informe o nome do professor.";
+      return { success: false, sucesso: false, error: msg, erro: msg };
+    }
+    const matricula = dados.matricula?.trim() || null;
+    const email = dados.email?.trim().toLowerCase() || null;
+
+    const atualizado = await prisma.professor.update({
+      where: { id: dados.professorId },
+      data: {
+        nome,
+        matricula,
+        email,
+        ...(dados.ativo !== undefined ? { ativo: dados.ativo } : {}),
+      },
+    });
+
+    safeRevalidate();
+    return {
+      success: true,
+      sucesso: true,
+      data: atualizado,
+      message: `Dados de "${atualizado.nome}" atualizados!`,
+    };
+  } catch (error: any) {
+    const msg =
+      error?.code === "P2002"
+        ? "Já existe outro professor cadastrado com esta matrícula ou e-mail."
+        : error.message || "Erro ao atualizar professor.";
+    return { success: false, sucesso: false, error: msg, erro: msg };
+  }
+}
+
+export async function alternarStatusProfessorAction(
+  professorId: string,
+  ativo: boolean
+) {
+  try {
+    const prof = await prisma.professor.update({
+      where: { id: professorId },
+      data: { ativo },
+    });
+    safeRevalidate();
+    return {
+      success: true,
+      sucesso: true,
+      data: prof,
+      message: `Professor "${prof.nome}" marcado como ${
+        prof.ativo ? "Ativo" : "Inativo"
+      }.`,
+    };
+  } catch (error: any) {
+    const msg = error.message || "Erro ao alterar status do professor.";
+    return { success: false, sucesso: false, error: msg, erro: msg };
+  }
+}
+
+export async function excluirProfessorAction(professorId: string) {
+  try {
+    await prisma.professor.delete({ where: { id: professorId } });
+    safeRevalidate();
+    return {
+      success: true,
+      sucesso: true,
+      message: "Professor excluído com sucesso.",
+    };
+  } catch (error: any) {
+    const msg = error.message || "Erro ao excluir professor.";
+    return { success: false, sucesso: false, error: msg, erro: msg };
+  }
+}
+
+export async function adicionarRestricaoProfessorAction(dados: {
+  professorId: string;
+  diaSemana: DiaSemana;
+  horaInicio: string;
+  horaFim: string;
+  motivo?: string;
+}) {
+  try {
+    if (horaParaMinutos(dados.horaInicio) >= horaParaMinutos(dados.horaFim)) {
+      const msg = "O horário de início deve ser anterior ao horário de término.";
+      return { success: false, sucesso: false, error: msg, erro: msg };
+    }
+
+    await prisma.disponibilidadeProfessor.create({
+      data: {
+        professorId: dados.professorId,
+        diaSemana: dados.diaSemana,
+        horaInicio: dados.horaInicio,
+        horaFim: dados.horaFim,
+        disponivel: false,
+        motivo: dados.motivo?.trim() || "Indisponível",
+      },
+    });
+
+    safeRevalidate();
+    return {
+      success: true,
+      sucesso: true,
+      message: "Restrição de horário registrada para o professor!",
+    };
+  } catch (error: any) {
+    const msg = error.message || "Erro ao registrar restrição do professor.";
+    return { success: false, sucesso: false, error: msg, erro: msg };
+  }
+}
+
+export async function removerRestricaoProfessorAction(restricaoId: string) {
+  try {
+    await prisma.disponibilidadeProfessor.delete({
       where: { id: restricaoId },
     });
     safeRevalidate();

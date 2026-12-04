@@ -10,7 +10,7 @@ export default async function TurmasEOfertasPage({
   searchParams: Promise<{ turma?: string }>;
 }) {
   const params = await searchParams;
-  const { turmas, cursos, disciplinas, erroBanco } =
+  const { turmas, cursos, disciplinas, professores, erroBanco } =
     await getDadosTurmasEOfertas();
 
   return (
@@ -26,6 +26,7 @@ export default async function TurmasEOfertasPage({
         turmas={turmas}
         cursos={cursos}
         disciplinas={disciplinas}
+        professores={professores}
         turmaInicialId={params.turma}
       />
     </main>
